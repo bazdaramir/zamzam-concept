@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>زمزم | کانسپت غیررسمی از بلونا</title>
+<meta name="description" content="بازطراحی غیررسمی و مفهومی وب‌سایت زمزم، ساختهٔ استودیو بلونا. وب‌سایت رسمی: zamzam.ir">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1c0906">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+<link rel="preload" as="font" type="font/woff2" crossorigin href="https://cdn.jsdelivr.net/npm/vazirmatn@33.0.3/fonts/webfonts/Vazirmatn%5Bwght%5D.woff2">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{"imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
+  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+}}
+</script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script type="module" src="main.js"></script>
+</head>
+<body class="is-loading">
+
+<a class="skip" href="#flavours">رفتن به طعم‌ها</a>
+
+<canvas id="gl" aria-hidden="true"></canvas>
+<div class="grain" aria-hidden="true"></div>
+<div class="veil" aria-hidden="true"></div>
+
+<div id="loader" role="progressbar" aria-label="در حال آماده‌سازی صحنه" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+  <div class="loader-fill" aria-hidden="true"></div>
+  <p class="loader-num" aria-hidden="true"><span id="pct">۰</span><small>٪</small></p>
+</div>
+
+<header class="bar">
+  <a class="name" href="#hero" data-jump>زمزم</a>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu">فهرست</button>
+  <nav id="menu" aria-label="فهرست اصلی">
+    <a href="#flavours" data-jump>طعم‌ها</a>
+    <a href="#since" data-jump>از ۱۳۳۳</a>
+    <a href="#buy" data-jump>کجا بخریم</a>
+    <a href="#company" data-jump>شرکت و صادرات</a>
+    <a href="#contact" data-jump>تماس</a>
+  </nav>
+  <button class="sound" type="button" aria-pressed="false">صدا: خاموش</button>
+</header>
+
+<p class="unofficial">کانسپت غیررسمی، بلونا</p>
+
+<main>
+  <!-- HERO -->
+  <section id="hero" aria-label="باز کردن شیشه">
+    <div class="stage">
+      <h1 class="hl hl-1">صدای باز شدن این شیشه رو یادته؟</h1>
+      <p class="hl hl-2" >تَق!</p>
+      <p class="hl hl-3">نفست رو نگه دار.</p>
+      <p class="hl hl-4">یکی رو بترکون.</p>
+
+      <button class="pull" type="button" aria-label="در شیشه را باز کن">
+        <span class="pull-ring" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M5 14l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <span class="pull-txt">بکش بالا</span>
+      </button>
+
+      <div class="bubbles" role="group" aria-label="حباب‌های طعم">
+        <button type="button" data-f="0">لیموناد</button>
+        <button type="button" data-f="1">کولا</button>
+        <button type="button" data-f="2">پرتقالی</button>
+        <button type="button" data-f="3">انار</button>
+        <button type="button" data-f="4">شاتوت</button>
+        <button type="button" data-f="5">موهیتو</button>
+      </div>
+      <a class="go" href="#f-lemon" data-jump hidden>برو سراغ لیموناد</a>
+      <p class="sr" aria-live="polite" id="live"></p>
+    </div>
+  </section>
+
+  <!-- FLAVOURS -->
+  <section id="flavours" aria-label="طعم‌ها" tabindex="-1">
+    <article class="fl" id="f-lemon" data-ink="dark">
+      <div class="pin"><div class="fl-txt">
+        <h2>لیموناد</h2>
+        <p class="lead">ترش، سرد، بی‌تعارف.</p>
+        <a class="link" href="https://zamzam.ir/product/لیموناد-اصل-زمزم/" target="_blank" rel="noopener">لیموناد اصل زمزم، در سایت رسمی</a>
+      </div></div>
+    </article>
+    <article class="fl alt" id="f-cola" data-ink="light">
+      <div class="pin"><div class="fl-txt">
+        <h2>کولا</h2>
+        <p class="lead">همون سیاهِ همیشگی.</p>
+        <a class="link" href="https://zamzam.ir/product/نوشابه-گازدار-طعم-کولا/" target="_blank" rel="noopener">نوشابهٔ گازدار مشکی، در سایت رسمی</a>
+      </div></div>
+    </article>
+    <article class="fl" id="f-orange" data-ink="dark">
+      <div class="pin"><div class="fl-txt">
+        <h2>پرتقالی</h2>
+        <p class="lead">نارنجیِ عصرهای تابستون.</p>
+        <a class="link" href="https://zamzam.ir/product/نوشابه-گازدار-پرتقالی/" target="_blank" rel="noopener">نوشابهٔ گازدار پرتقالی، در سایت رسمی</a>
+      </div></div>
+    </article>
+    <article class="fl alt" id="f-pom" data-ink="light">
+      <div class="pin"><div class="fl-txt">
+        <h2>انار</h2>
+        <p class="lead">شب یلدا، توی شیشه.</p>
+        <a class="link" href="https://zamzam.ir/product/نوشیدنی-گازدار-انار/" target="_blank" rel="noopener">نوشیدنی گازدار انار، در سایت رسمی</a>
+      </div></div>
+    </article>
+    <article class="fl" id="f-berry" data-ink="light">
+      <div class="pin"><div class="fl-txt">
+        <h2>شاتوت</h2>
+        <p class="lead">لکه‌اش می‌مونه، یادش هم.</p>
+        <a class="link" href="https://zamzam.ir/product/نوشیدنی-گازدار-شاتوت/" target="_blank" rel="noopener">نوشیدنی گازدار شاتوت، در سایت رسمی</a>
+      </div></div>
+    </article>
+    <article class="fl alt" id="f-mojito" data-ink="dark">
+      <div class="pin"><div class="fl-txt">
+        <h2>موهیتو</h2>
+        <p class="lead">نعنا، لیمو، یخ. تمام.</p>
+        <a class="link" href="https://zamzam.ir/product/نوشیدنی-گازدار-موهیتو/" target="_blank" rel="noopener">نوشیدنی گازدار موهیتو، در سایت رسمی</a>
+      </div></div>
+    </article>
+
+    <div class="rest" id="f-rest" data-ink="light"><div class="rest-in">
+      <h2 data-in>بقیهٔ یخچال</h2>
+      <ul class="board" data-in-group>
+        <li><a class="on" href="https://zamzam.ir/product/نوشابه-شیشه-گردش-طعم-لمون/" target="_blank" rel="noopener"><b>لمون</b><span>شیشه‌ای</span></a></li>
+        <li><a href="https://zamzam.ir/product-category/fruit-drinks/" target="_blank" rel="noopener"><b>میوه‌ای</b><span>کاکتوس، اورنج‌آپ</span></a></li>
+        <li><a href="https://zamzam.ir/product-category/diet-drinks/" target="_blank" rel="noopener"><b>زیرو</b><span>کولا، پرتقالی</span></a></li>
+        <li><a href="https://zamzam.ir/product-category/energy-drink/" target="_blank" rel="noopener"><b>انرژی‌زا</b><span>انرژی، انرژی‌پلاس، افکت، ویتامد</span></a></li>
+        <li><a href="https://zamzam.ir/product/دوغ-شیشه-آبعلی/" target="_blank" rel="noopener"><b>دوغ آبعلی</b><span>شیشه‌ای</span></a></li>
+        <li><a href="https://zamzam.ir/product/نوشیدنی-دانه-ریحان-ویتا/" target="_blank" rel="noopener"><b>ویتا، دانه ریحان</b><span>سیب، بلوبری، لیمو، هلو</span></a></li>
+        <li><a href="https://zamzam.ir/product-category/mineral-water/" target="_blank" rel="noopener"><b>آب</b><span>معدنی، آشامیدنی، گازدار</span></a></li>
+      </ul>
+    </div></div>
+  </section>
+
+  <!-- SINCE -->
+  <section id="since" aria-label="از ۱۳۳۳" tabindex="-1">
+    <div class="stage">
+      <h2 class="since-title">هفتاد سال، روی یک میز</h2>
+      <ol class="years">
+        <li><time>۱۳۳۳</time><p>نخستین خط تولید نوشابهٔ گازدار در ایران راه می‌افتد.</p></li>
+        <li><time>۱۳۳۵</time><p>تولید با برند پپسی‌کولا.</p></li>
+        <li><time>۱۳۵۹</time><p>واحد تحقیق و توسعه شروع به کار می‌کند.</p></li>
+        <li><time>۱۳۶۰</time><p>عصارهٔ کولا و پرتقالی در آزمایشگاه خود زمزم فرموله می‌شود.</p></li>
+        <li><time>۱۴۰۱</time><p>محصولات تازه، و صادرات به کشورهای دیگر.</p></li>
+        <li><time>۱۴۰۳</time><p>رونمایی از نوشابهٔ بدون قند و بدون آسپارتام.</p></li>
+        <li><time>۱۴۰۴</time><p>تولید انبوه نوشیدنی ویتامین سی و گروه ویتامین ب.</p></li>
+      </ol>
+      <p class="fine since-note">شکل بطری‌ها نمونه است، نه مدل تاریخی. رویدادها از <a href="https://zamzam.ir/aboutus/" target="_blank" rel="noopener">«قصهٔ زمزم»</a></p>
+    </div>
+  </section>
+
+  <!-- BUY -->
+  <section id="buy" aria-label="کجا بخریم" tabindex="-1">
+    <div class="buy-in">
+      <div class="buy-space" aria-hidden="true"></div>
+      <div class="receipt">
+        <h2>همین نزدیکی‌ها</h2>
+        <p>فروشگاه‌های عرضهٔ مستقیم، روزهای کاری از ساعت ۸ تا ۱۹.</p>
+        <ul class="shops">
+          <li data-cap="0" tabindex="0"><b>جیحون</b><span>تهران، خیابان آزادی، جیحون شمالی، پلاک ۱۰</span><a href="tel:+982183182428">۰۲۱۸۳۱۸۲۴۲۸</a></li>
+          <li data-cap="1" tabindex="0"><b>رسالت</b><span>میدان رسالت، خیابان هنگام، خیابان علم و صنعت</span><a href="tel:+982183181529">۰۲۱۸۳۱۸۱۵۲۹</a></li>
+          <li data-cap="2" tabindex="0"><b>شادآباد</b><span>بزرگراه فتح، خیابان ۱۷ شهریور، میدان بوربور، نورد شمالی، پلاک ۱۰</span><a href="tel:+982183181599">۰۲۱۸۳۱۸۱۵۹۹</a></li>
+          <li data-cap="3" tabindex="0"><b>کرج</b><span>میدان استاندارد، بلوار شهدای کامیون‌دار، نبش کوچهٔ زمزم</span><a href="tel:+982183182099">۰۲۱۸۳۱۸۲۰۹۹</a></li>
+        </ul>
+        <p class="tear">یا دم در خانه</p>
+        <ul class="online">
+          <li><a data-cap="4" href="https://www.digikala.com/brand/zamzam/" target="_blank" rel="noopener">دیجی‌کالا</a></li>
+          <li><a data-cap="5" href="https://www.okala.com/search?keyword=زمزم" target="_blank" rel="noopener">اُکالا</a></li>
+          <li><a data-cap="6" href="https://snapp.market/brands/zam-zam" target="_blank" rel="noopener">اسنپ‌مارکت</a></li>
+          <li><a data-cap="7" href="https://express.snapp.market/search-result?query=زمزم" target="_blank" rel="noopener">اسنپ‌اکسپرس</a></li>
+        </ul>
+        <p class="fine"><a href="https://zamzam.ir/sales-agents/" target="_blank" rel="noopener">شعبه‌های فروش در استان‌های دیگر</a></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- COMPANY -->
+  <section id="company" aria-label="شرکت و صادرات" tabindex="-1">
+    <div class="co-space" aria-hidden="true"></div>
+    <div class="co">
+      <h2 data-in>از خیابان خارک تا آن‌سوی خلیج فارس</h2>
+      <div class="co-body" data-in-group>
+        <p class="big">زمزم با <b>۱۳</b> کارخانه و <b>۷۵</b> محصول کار می‌کند و <b>۱۵۰ هزار</b> عامل فروش، شیشه‌ها را به دست مردم می‌رساند.</p>
+        <p>تا امروز حضور در بیش از ۱۵۰ کشور را تجربه کرده است: همهٔ کشورهای خلیج فارس، بخش‌هایی از اروپا، کانادا و آمریکا. در اقلیم کردستان عراق هم تولید می‌کند.</p>
+        <p class="cities"><b>کارخانه‌ها</b> تهران، مشهد، گرگان، ارومیه، کرمان، اصفهان، شیراز، تبریز، رشت، کرمانشاه، آبادان</p>
+        <p class="acts">
+          <a class="btn" href="tel:+982183181246">واحد صادرات: ۰۲۱۸۳۱۸۱۲۴۶</a>
+          <a class="link" href="https://zamzam.ir/wp-content/uploads/2025/05/zamzam-digital-Catalog-page.pdf" target="_blank" rel="noopener">کاتالوگ محصولات</a>
+        </p>
+      </div>
+      <dl class="notes" data-in-group>
+        <div><dt><a href="https://zamzam.ir/دستاوردها/" target="_blank" rel="noopener">افتخارات</a></dt><dd>تندیس زرین سفیر اقتصاد ایران و تندیس زرین سلامت غذا، هر دو در ۱۴۰۴.</dd></div>
+        <div><dt><a href="https://zamzam.ir/مسئولیت-اجتماعی/" target="_blank" rel="noopener">مسئولیت اجتماعی</a></dt><dd>ساخت ۷۰ مدرسه در سراسر کشور و حمایت از ورزشکاران.</dd></div>
+        <div><dt><a href="https://zamzam.ir/blog/" target="_blank" rel="noopener">زمزم رسانه</a></dt><dd>خبرها، <a href="https://zamzam.ir/video-category/" target="_blank" rel="noopener">ویدئوها</a>، <a href="https://zamzam.ir/photogallery/" target="_blank" rel="noopener">گالری تصاویر</a> و دانستنی‌ها.</dd></div>
+      </dl>
+      <p class="fine">عددها و عنوان‌ها از وب‌سایت رسمی، دی ۱۴۰۵.</p>
+    </div>
+  </section>
+</main>
+
+<!-- FOOTER -->
+<footer id="contact" tabindex="-1" aria-label="تماس">
+  <div class="ft-top">
+    <h2 data-in>شیشه‌اش رو پس بیار.</h2>
+    <button class="btn again" type="button">یکی دیگه باز کن</button>
+  </div>
+  <div class="ft">
+    <address>
+      تهران، خیابان انقلاب، چهارراه کالج، خیابان خارک، پلاک ۲۴<br>
+      دفتر مرکزی <a href="tel:+982183180000">۰۲۱۸۳۱۸۰۰۰۰</a><br>
+      صدای مشتری <a href="tel:+982166717254">۰۲۱۶۶۷۱۷۲۵۴</a><br>
+      <a dir="ltr" href="mailto:pr@zamzamgroup.com">pr@zamzamgroup.com</a>
+    </address>
+    <ul class="ft-links">
+      <li><a href="https://zamzam.ir/contact/" target="_blank" rel="noopener">فرم تماس</a></li>
+      <li><a href="https://zamzam.ir/faq/" target="_blank" rel="noopener">سوالات متداول</a></li>
+      <li><a href="https://zamzam.ir/لیست-قیمت/" target="_blank" rel="noopener">لیست قیمت</a></li>
+      <li><a href="https://zamzam.ir/tour3d" target="_blank" rel="noopener">تور مجازی اگروفود</a></li>
+      <li><a href="https://survey.porsline.ir/s/ScKJzMsw" target="_blank" rel="noopener">درگاه ایده‌های نو</a></li>
+      <li><a href="https://en.zamzam.ir" target="_blank" rel="noopener" lang="en">English</a> <a href="https://ar.zamzam.ir" target="_blank" rel="noopener" lang="ar">العربي</a> <a href="https://ru.zamzam.ir" target="_blank" rel="noopener" lang="ru">Русский</a></li>
+    </ul>
+    <ul class="ft-links social">
+      <li><a href="https://www.instagram.com/zamzam_iran/" target="_blank" rel="noopener">اینستاگرام</a></li>
+      <li><a href="https://t.me/zamzamresaneh" target="_blank" rel="noopener">تلگرام</a></li>
+      <li><a href="https://www.aparat.com/zamzam" target="_blank" rel="noopener">آپارات</a></li>
+      <li><a href="https://www.youtube.com/@ZamZam_iran" target="_blank" rel="noopener">یوتیوب</a></li>
+      <li><a href="https://www.linkedin.com/company/zam-zam-iran-%D8%B2%D9%85%D8%B2%D9%85-%D8%A7%DB%8C%D8%B1%D8%A7%D9%86/" target="_blank" rel="noopener">لینکدین</a></li>
+      <li><a href="https://www.tiktok.com/@zamzam_iran" target="_blank" rel="noopener">تیک‌تاک</a></li>
+    </ul>
+    <p class="disclaimer">این صفحه یک بازطراحی مفهومی و غیررسمی است که استودیو بلونا ساخته و هیچ وابستگی به شرکت زمزم ندارد. وب‌سایت رسمی: <a href="https://zamzam.ir/" target="_blank" rel="noopener">zamzam.ir</a></p>
+  </div>
+</footer>
+
+<noscript><style>body{overflow:auto!important}#loader,.pull,.bubbles,.hl-2,.hl-3,.hl-4{display:none!important}</style></noscript>
+</body>
+</html>
