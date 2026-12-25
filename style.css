@@ -71,43 +71,24 @@ main,footer{position:relative;z-index:3}
   .menu-open .bar nav{clip-path:inset(0);visibility:visible;transition:clip-path .55s var(--expo),visibility 0s}
 }
 
-.unofficial{
-  position:fixed;z-index:21;bottom:calc(12px + env(safe-area-inset-bottom));left:12px;
-  font-size:12.5px;font-weight:600;line-height:1;padding:9px 12px 10px;border-radius:3px;
-  background:var(--tile);color:var(--cola);pointer-events:none;box-shadow:0 0 0 1.5px var(--cola);
-}
-
 /* ---------- hero ---------- */
-#hero{height:520vh;height:520svh}
+#hero{height:460vh;height:460svh}
 .stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
 .hl{position:absolute;inset-inline:var(--gut);text-shadow:0 2px 30px rgb(20 6 3/.55)}
 .hl span{display:inline-block}
 .hl-1{bottom:9.5%}
-.hl-2,.hl-3,.hl-4{opacity:0}
-.hl-2{bottom:12%;font-size:clamp(40px,11vw,72px)}
+.hl-3,.hl-4{opacity:0}
 .hl-3{bottom:14%}
 .hl-4{top:82px;text-align:center}
 @media (min-width:768px){
   .hl-1{bottom:auto;top:50%;translate:0 -50%;inset-inline:var(--gut) auto;width:min(41vw,600px)}
-  .hl-2{bottom:auto;top:35%;inset-inline:auto;left:66%;font-size:72px}
   .hl-1{width:min(35vw,520px);font-size:clamp(40px,4.3vw,62px)}
-  .hl-1,.hl-2{color:#2a0e07;text-shadow:none}
-  .pull{color:#2a0e07;text-shadow:none}
-  #hero .pull{color:#2a0e07;text-shadow:none}
-  #hero .pull-ring{background:#2a0e07;color:var(--lemon)}
+  .hl-1{color:#2a0e07;text-shadow:none}
   .hl-3{bottom:auto;top:46%;inset-inline:0;text-align:center}
   .hl-4{top:11%}
 }
-.pull{
-  position:absolute;left:0;top:0;width:96px;min-height:88px;margin:0 0 0 -48px;touch-action:none;cursor:grab;
-  display:flex;flex-direction:column;align-items:center;gap:6px;will-change:transform;font-weight:700;font-size:14px;line-height:1.2;
-}
-.pull:active{cursor:grabbing}
-.pull-ring{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--on-accent);transition:transform .25s var(--spring)}
-.pull-ring svg{animation:nudge 1.8s var(--expo) infinite}
-.pull:hover .pull-ring{transform:translateY(-6px)}
-.pull:active .pull-ring{transform:translateY(-10px) scale(1.12);transition-duration:.08s}
-@keyframes nudge{0%,100%{transform:translateY(4px)}50%{transform:translateY(-4px)}}
+.spin{position:absolute;inset:9% auto 3%;left:50%;width:min(300px,56vw);transform:translateX(-50%);cursor:grab;touch-action:pan-y}
+.spin.on{cursor:grabbing}
 
 .bubbles{position:absolute;inset:0;visibility:hidden}
 .bubbles button{

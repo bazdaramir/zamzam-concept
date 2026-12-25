@@ -59,7 +59,7 @@ boot().catch(err => {
   document.body.classList.remove('is-loading');
   FLAVOURS.forEach(f => $('#' + f.id).style.setProperty('--bg', f.bg));
   loadEl.remove();
-  $$('.pull,.bubbles').forEach(e => e.remove());
+  $$('.spin,.bubbles').forEach(e => e.remove());
 });
 
 async function boot() {
@@ -181,6 +181,14 @@ async function start(M) {
   const texSize = tier === 'high' ? 1024 : 512;
   const drops = makeDroplets(texSize); tick(); await breathe();
   const loadArt = u => new THREE.TextureLoader().loadAsync(u).then(t => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 16; return t; });
+  const backTex = (() => {
+    const N = 1024, c = document.createElement('canvas'); c.width = N; c.height = Math.round(N * 1.708); const g = c.getContext('2d'); g.textAlign = 'center';
+    const line = (t, y, px, col, w = 800, dir = 'rtl') => { g.direction = dir; g.fillStyle = col; g.font = `${w} ${px}px Vazirmatn`; g.fillText(t, N / 2, y); }, Y = '#ffe11a';
+    line('لیموناد', 330, 190, '#fff', 900); line('شرکت زمزم گرگان', 480, 84, '#fff');
+    line('دور از نور خورشید و در جای خنک', 640, 56, Y, 800); line('نگهداری شود. لطفاً پس از مصرف', 725, 56, Y, 800); line('با آب سرد بشویید.', 810, 56, Y, 800);
+    line('ISO 9001:2000', 960, 66, Y, 700, 'ltr'); line('ISO 14001:2004', 1050, 66, Y, 700, 'ltr'); line('HACCP', 1150, 74, Y, 800, 'ltr'); line('۲۹۰ سی‌سی', 1290, 62, Y, 700);
+    return canvasTex(c);
+  })();
   const [printTex, neckTex] = await Promise.all([loadArt('assets/limonade-print.png'), loadArt('assets/limonade-neck.png')]);
   const labelTex = makeLabel(); tick(); await breathe();
   const citrus = { orange: makeCitrus('#f97400', '#ffe3b0', '#e85a00'), lemon: makeCitrus('#ecd400', '#fff4c0', '#e6bd00'), lime: makeCitrus('#8fbf3a', '#f0fad0', '#3f7a22') };
@@ -287,7 +295,7 @@ async function start(M) {
     return g;
   }
 
-  const glassUniforms = () => ({ uFill: { value: 1.98 }, uLabel: { value: labelTex }, uLabOn: { value: 1 }, uOwn: { value: 0 }, uOwnC: { value: new THREE.Color() }, uOwnD: { value: 2 }, uWet: { value: 1 }, uInk: { value: new THREE.Color(.80, .71, .56) }, uArt: { value: 0 }, uPrint: { value: printTex }, uNeck: { value: neckTex }, uTint: { value: new THREE.Color(1, 1, 1) }, uClip: { value: 0 } });
+  const glassUniforms = () => ({ uFill: { value: 1.98 }, uLabel: { value: labelTex }, uLabOn: { value: 1 }, uOwn: { value: 0 }, uOwnC: { value: new THREE.Color() }, uOwnD: { value: 2 }, uWet: { value: 1 }, uInk: { value: new THREE.Color(.80, .71, .56) }, uArt: { value: 0 }, uPrint: { value: printTex }, uBackP: { value: backTex }, uNeck: { value: neckTex }, uTint: { value: new THREE.Color(1, 1, 1) }, uClip: { value: 0 } });
   const lemonUniforms = () => { const U = glassUniforms(); U.uArt.value = 1; U.uFill.value = 2.01; U.uTint.value.setRGB(.30, .76, .17); return U; };
   function glassMat(high, inst = false, U = glassUniforms()) {
     const m = new THREE.MeshPhysicalMaterial({
@@ -311,12 +319,12 @@ async function start(M) {
       sh.fragmentShader = sh.fragmentShader
         .replace('#include <common>', `#include <common>
           varying vec3 vWP2; varying vec3 vWN; varying vec2 vRU; varying float vLY; varying float vR; varying vec3 vLP;
-          uniform float uArt,uClip; uniform sampler2D uPrint,uNeck; uniform vec3 uTint; vec3 gArt=vec3(0.);
+          uniform float uArt,uClip; uniform sampler2D uPrint,uNeck,uBackP; uniform vec3 uTint; vec3 gArt=vec3(0.);
           uniform float uFill,uLabOn,uOwn,uOwnD,uWet; uniform vec3 uOwnC,uInk; uniform sampler2D uLabel; float gLab=0.; float gA=1.;
           ${WORLD}`)
         .replace('#include <map_fragment>', `
           if(uClip!=0.){ float up=step(uLevel,gl_FragCoord.y/uResY); if(uClip>0.?up<.5:up>.5) discard; }
-          if(uArt>.5){ if(vLP.z>0.){ vec2 a=vec2(vLP.x/.4813+.5,(vLP.y-.3676)/.8222), b=vec2((vLP.x-.012)/.196+.5,(vLP.y-1.80)/.0703); vec4 q=vec4(0.); if(all(greaterThan(a,vec2(0.)))&&all(lessThan(a,vec2(1.)))) q=texture2D(uPrint,a); else if(all(greaterThan(b,vec2(0.)))&&all(lessThan(b,vec2(1.)))) q=texture2D(uNeck,b); gLab=q.a; gArt=q.rgb; } }
+          if(uArt>.5){ if(vLP.z>0.){ vec2 a=vec2(vLP.x/.4813+.5,(vLP.y-.3676)/.8222), b=vec2((vLP.x-.012)/.196+.5,(vLP.y-1.80)/.0703); vec4 q=vec4(0.); if(all(greaterThan(a,vec2(0.)))&&all(lessThan(a,vec2(1.)))) q=texture2D(uPrint,a); else if(all(greaterThan(b,vec2(0.)))&&all(lessThan(b,vec2(1.)))) q=texture2D(uNeck,b); gLab=q.a; gArt=q.rgb; } else { vec2 a=vec2(-vLP.x/.4813+.5,(vLP.y-.3676)/.8222); if(all(greaterThan(a,vec2(0.)))&&all(lessThan(a,vec2(1.)))){ vec4 q=texture2D(uBackP,a); gLab=q.a; gArt=q.rgb; } } }
           else { vec2 l=(vRU-vec2(.5,.262))/vec2(.40,.262)+.5; if(uLabOn>.5&&l.x>0.&&l.x<1.&&l.y>0.&&l.y<1.) gLab=texture2D(uLabel,l).r; }
           diffuseColor.rgb=vec3(0.);`)
         .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
@@ -376,18 +384,11 @@ async function start(M) {
     const n = g.attributes.normal; rows.forEach((_, i) => { const a = i * (S + 1), b = a + S; const v = V3(n.getX(a) + n.getX(b), n.getY(a) + n.getY(b), n.getZ(a) + n.getZ(b)).normalize(); n.setXYZ(a, v.x, v.y, v.z); n.setXYZ(b, v.x, v.y, v.z); });
     return g;
   }
-  const uBend = { value: 0 };
-  function capMat(orange, bend) {
+  function capMat(orange) {
     const m = new THREE.MeshPhysicalMaterial({
       color: orange ? 0xffffff : 0xcfcdc8, map: orange ? capTex : null, metalness: orange ? .30 : 1, roughness: orange ? .36 : .30, side: THREE.DoubleSide,
       clearcoat: orange ? .7 : 0, clearcoatRoughness: .16, anisotropy: orange ? .5 : .8, anisotropyRotation: Math.PI / 2, envMapIntensity: orange ? .85 : 1.3,
     });
-    if (bend) m.onBeforeCompile = sh => {
-      sh.uniforms.uBend = uBend;
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uBend;')
-        .replace('#include <begin_vertex>', `#include <begin_vertex>
-          float bt=clamp((transformed.x+.10)/.26,0.,1.); transformed.y+=uBend*.085*bt*bt; transformed.x-=uBend*.018*bt; transformed.y-=uBend*.02*(1.-bt)*step(.0,-transformed.x);`);
-    };
     return m;
   }
 
@@ -456,7 +457,7 @@ async function start(M) {
   function glassMesh(geo, U, parent) { const m = new THREE.Mesh(geo, glassMat(tier === 'high', false, U)); m.renderOrder = 3; parent.add(m); glasses.push(m); return m; }
   const lemonB = glassMesh(lemonGeo, heroU, bottle), genB = glassMesh(bottleGeo(GENERIC, seg), genU, bottle); genB.visible = false;
   scene.add(bottle);
-  const cap = new THREE.Mesh(capGeo(), capMat(true, true)); cap.position.y = H - .052; bottle.add(cap);
+  const cap = new THREE.Mesh(capGeo(), capMat(true)); cap.position.y = H - .052; bottle.add(cap);
   tick(); await breathe();
 
   /* ---- water: static drops on the table, sliding drops on the glass */
@@ -490,40 +491,6 @@ async function start(M) {
     m.renderOrder = 2; bar.add(m);
   }
 
-  /* ---- foam: soft spheres that share one normal, so they read as one mass */
-  const foamN = tier === 'high' ? 1100 : 620;
-  const foam = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 2), new THREE.ShaderMaterial({
-    uniforms: G,
-    vertexShader: `varying vec3 vN,vP,vAx;void main(){mat4 m=modelMatrix*instanceMatrix;vec4 w=m*vec4(position,1.);vP=w.xyz;vN=normalize(mat3(m)*position);vAx=(modelMatrix*vec4(0.,2.36,0.,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
-    fragmentShader: `varying vec3 vN,vP,vAx;${WORLD}
-      void main(){vec3 vB=normalize(vP-vec3(vAx.x,min(vP.y-.02,vAx.y),vAx.z)+1e-4); vec3 N=normalize(mix(normalize(vN),vB,.72)),V=normalize(vP-cameraPosition),L=normalize(uLamp+vec3(0,1.,1.4)-vP);
-      float w=clamp(dot(N,L)*.55+.5,0.,1.); float f=pow(1.-max(dot(normalize(vN),-V),0.),2.); vec3 bw=abs(vB); vec2 fp=bw.y>.62?vP.xz:(bw.x>bw.z?vP.zy:vP.xy); vec3 ce=cell(fp*96.); float mic=smoothstep(0.,.22,ce.y)*.45+.55*(1.-ce.x*.5);
-      float cre=max(dot(normalize(vN),vB),0.); vec3 c=mix(mix(vec3(.20,.20,.06),vec3(.56,.48,.15),uStudio),mix(vec3(1.12,.92,.66),vec3(1.55,1.42,.98),uStudio),w*w)*(mix(.66,.84,uStudio)+mix(.42,.20,uStudio)*mic)*mix(mix(.66,.80,uStudio),1.,smoothstep(.0,.6,cre)); c+=vec3(1.,.9,.6)*f*.05;
-      gl_FragColor=vec4(c,1.);
-      #include <tonemapping_fragment>
-      #include <colorspace_fragment>
-      }`,
-  }), foamN);
-  foam.frustumCulled = false; foam.visible = false; bottle.add(foam);
-  const foamS = Array.from({ length: foamN }, (_, i) => { const r = rng(i * 57 + 5); r(); const kind = i % 20 < 5 ? 0 : i % 20 < 14 ? 1 : 2, a = r() * TAU; return { kind, a: kind === 2 ? [0.4, 1.7, 2.9, 4.1, 5.4][i % 5] + (r() - .5) * .62 : a, d: Math.sqrt(r()), o: r(), s: (kind === 2 ? .010 : .0095) + r() * r() * .017, w: r() * 6 }; });
-  function updateFoam(f, t) {
-    foam.visible = f > .001 && bottle.visible; if (!foam.visible) return;
-    foamS.forEach((s, i) => {
-      const j = REDUCED ? 0 : Math.sin(t * 2.3 + s.w) * .003, fill = heroU.uFill.value; let k = 1, x, y, z;
-      const col1 = clamp(f / .30), dome = clamp((f - .24) / .5), drip = clamp((f - .40) / .6);
-      if (s.kind === 0) {                                             // fills the neck from the liquid up
-        y = fill + s.o * (2.40 - fill) * col1; const r = Math.max(0, radius(Math.min(y, 2.38), LEMON) - .016 - s.s * .7) * s.d; x = Math.sin(s.a) * r; z = Math.cos(s.a) * r; k = smooth(0, .12, col1);
-      } else if (s.kind === 1) {                                      // the crown that swells over the lip
-        const e = 1 - (1 - dome) ** 2, ph = i === 5 ? 0 : s.d * 2.0, R1 = (.098 + e * .086) * (1 + .09 * Math.sin(s.a * 2 + 1) * e + .07 * Math.sin(s.a * 5 + ph * 4) * e); x = Math.sin(s.a) * Math.sin(ph) * R1; z = Math.cos(s.a) * Math.sin(ph) * R1; y = 2.385 + e * .055 + Math.cos(ph) * (R1 * .92) * e; k = smooth(0, .25, dome) * lerp(.8, 1.2, e); if (i === 5) { y = 2.385 + e * .055; k = (.094 + e * .078) / s.s * smooth(0, .1, dome); }
-      } else {                                                        // rivulets that cling to the glass
-        const len = drip * lerp(.35, 1.0, (Math.round(s.a * 1.2) * .37) % 1), yy = 2.40 - s.o * len; const r = yy > 2.33 ? .132 : radius(yy, LEMON) + s.s * .15; x = Math.sin(s.a) * r; z = Math.cos(s.a) * r; y = yy; k = smooth(0, .1, drip) * lerp(1.1, .62, s.o) * (s.o * len < drip ? 1 : 0);
-      }
-      y += j;
-      const sz = s.s * Math.max(k, 0) * (1 + (REDUCED ? 0 : Math.sin(t * 3 + s.w * 3) * .05));
-      o3.position.set(x, y, z); o3.rotation.set(0, 0, 0); o3.scale.setScalar(Math.max(sz, 1e-5)); o3.updateMatrix(); foam.setMatrixAt(i, o3.matrix);
-    }); foam.instanceMatrix.needsUpdate = true;
-  }
-
   /* ---- fizz inside the glass, only seen through real transmission */
   const fizzN = 90, fizz = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 8, 6), new THREE.MeshBasicMaterial({ color: col('#e8ff9a').multiplyScalar(1.3) }), fizzN);
   fizz.frustumCulled = false; bottle.add(fizz);
@@ -546,7 +513,7 @@ async function start(M) {
   ];
   const TL_LIQ = [[.36, .115, .028, 3.4], [.36, .115, .028, 3.4], [.62, .20, .03, 2.0], [1, .34, .03, 1.5], [.78, .02, .035, 1.7], [.36, .115, .028, 2.6], [.93, .84, .20, 1.1]];
   const row = new THREE.Group(); bar.add(row);
-  const capStatic = capMat(true, false), capChrome = capMat(false, false), CG = cap.geometry;
+  const capStatic = capMat(true), capChrome = capMat(false), CG = cap.geometry;
   VARS.forEach((v, i) => {
     const U = glassUniforms(); U.uOwn.value = 1; U.uOwnC.value.setRGB(...TL_LIQ[i].slice(0, 3), THREE.LinearSRGBColorSpace); U.uOwnD.value = TL_LIQ[i][3]; U.uFill.value = v.H * .82; U.uWet.value = .35; U.uLabOn.value = i > 0 ? 1 : 0;
     const g = new THREE.Group(); g.position.x = X.since - i * GAP; g.rotation.y = (i % 3 - 1) * .16; row.add(g);
@@ -727,7 +694,7 @@ async function start(M) {
   const dropsS = Array.from({ length: dropsN }, (_, i) => { const r = rng(i * 41 + 9); r(); const a = r() * TAU, d = .42 + Math.pow(r(), .8) * 1.75; return { x: Math.cos(a) * d, y: Math.sin(a) * d * .74, z: (r() - .4) * 1.5, s: .010 + Math.pow(r(), 3) * .046, w: r() * 6, e: .8 + r() * .5 }; });
   const fall = { y: REDUCED ? 0 : 1, sp: REDUCED ? 1 : 0 };
   function updateHeroSet(p, t) {
-    heroF.visible = p < .40; if (!heroF.visible) return; const out = smooth(.03, .36, p), go = 1 + out * 1.5, w = clamp(W / HH / 1.6, .7, 1.25);
+    heroF.visible = p < .47; if (!heroF.visible) return; const out = smooth(.12, .46, p), go = 1 + out * 1.5, w = clamp(W / HH / 1.6, .7, 1.25);
     heroI.forEach(m => { const u = m.userData, q = u.p, k = u.k, b = REDUCED ? 0 : Math.sin(t * .7 + u.s) * .035; m.visible = k > .001; m.position.set(q.x * w * k * go, 1.31 + q.y * k * go + b + out * (.5 + q.z * .4), q.z * k + out * .6); m.rotation.set(u.r.x + (1 - k) * 2.2 + Math.sin(t * .35 + u.s) * .10 + out * .8, u.r.y + t * .05, u.r.z + (1 - k) * 2.6 + out * .7); m.scale.setScalar(Math.max(.001, .35 + .65 * k)); });
     dropsS.forEach((d, i) => { const k = Math.min(1.2, fall.sp * d.e + (REDUCED ? .2 : 0)); o3.position.set(d.x * w * k * go, 1.31 + d.y * k * go + Math.sin(t * .8 + d.w) * .02, d.z * k); o3.rotation.set(0, 0, 0); const sz = d.s * clamp(fall.sp * 1.4); o3.scale.set(sz, sz * (1 + .1 * Math.sin(t * 2 + d.w)), sz); o3.updateMatrix(); dropsH.setMatrixAt(i, o3.matrix); }); dropsH.instanceMatrix.needsUpdate = true;
   }
@@ -812,8 +779,8 @@ async function start(M) {
     [0, [.35, 1.55, 6.2], [0, 1.02, 0], 0], [.09, [.30, 1.7, 5.2], [0, 1.35, 0], 0], [.19, [.26, 2.28, 2.35], [0, 2.18, 0], 0], [.29, [.18, 2.62, 2.3], [0, 2.30, 0], 0],
     [.40, [.05, 3.5, 1.35], [0, 2.34, 0], 0], [.47, [.01, 3.35, .30], [0, 2.3, 0], 0], [.545, [0, 2.44, .03], [0, 1.6, -.02], 0], [1, [0, 2.44, .03], [0, 1.6, -.02], 0],
   ] : [
-    [0, [0, 1.36, 4.95], [0, 1.25, 0], 0], [.09, [.06, 1.62, 4.2], [0, 1.46, 0], 0], [.19, [.14, 2.24, 2.15], [0, 2.18, 0], 0], [.29, [.14, 2.55, 2.05], [0, 2.28, 0], 0],
-    [.40, [.06, 3.45, 1.25], [0, 2.34, 0], 0], [.47, [.02, 3.35, .30], [0, 2.3, 0], 0], [.545, [0, 2.44, .03], [0, 1.6, -.02], 0], [1, [0, 2.44, .03], [0, 1.6, -.02], 0],
+    [0, [0, 1.36, 4.95], [0, 1.25, 0], 0], [.16, [0, 1.40, 4.6], [0, 1.25, 0], 0], [.32, [.10, 1.30, 3.1], [0, 1.16, 0], 0], [.43, [.04, 1.12, 1.35], [0, 1.02, 0], 0],
+    [.50, [0, 1.02, .50], [0, .98, 0], 0], [.545, [0, 1.0, .42], [0, .98, 0], 0], [1, [0, 1.0, .42], [0, .98, 0], 0],
   ];
   function track(keys, p) {
     let i = 0; while (i < keys.length - 2 && p > keys[i + 1][0]) i++;
@@ -838,17 +805,11 @@ async function start(M) {
   function tlIndex(q) { const n = VARS.length - 1, v = q * n * 1.02, i = Math.min(Math.floor(v), n - 1), f = clamp(v - i); return clamp(i + smooth(.22, .78, f), 0, n); }
 
   /* ------------------------------------------------------------- hero script */
-  const st = { bend: 0, pop: 0, foam: 0, veil: 0, fwd: 0, rise: 0, surf: 0, big: 0, pull: 1 };
+  const st = { veil: 0, fwd: 0, rise: 0, surf: 0, big: 0 };
   const h1 = $('.hl-1'); h1.innerHTML = h1.textContent.split(' ').map(w => `<span>${w}</span>`).join(' ');
   const T = gsap.timeline({ paused: true, defaults: { ease: 'power2.inOut' } });
-  T.to(st, { bend: 1, duration: .13, ease: 'power3.in' }, .075)
-    .to(st, { pull: 0, duration: .05, ease: 'expo.out' }, .10)
-    .to(h1, { opacity: 0, duration: .06, ease: 'expo.out' }, .10)
-    .to(st, { pop: 1, duration: .19, ease: 'power2.out' }, .208)
-    .fromTo('.hl-2', { opacity: 0, scale: .6 }, { opacity: 1, scale: 1, duration: .035, ease: 'back.out(3)' }, .212)
-    .to('.hl-2', { opacity: 0, duration: .04, ease: 'expo.in' }, .315)
-    .to(st, { foam: 1, duration: .30, ease: 'power2.out' }, .222)
-    .to(st, { veil: 1, duration: .085, ease: 'power1.in' }, .415)
+  T.to(h1, { opacity: 0, y: -40, duration: .09, ease: 'power2.in' }, .16)
+    .to(st, { veil: 1, duration: .115, ease: 'power1.in' }, .385)
     .to(st, { surf: 1, duration: .02 }, .50)
     .to(st, { veil: 0, duration: .075, ease: 'power1.in' }, .546)
     .to(st, { fwd: 17, duration: .30, ease: 'expo.out' }, .53)
@@ -859,7 +820,7 @@ async function start(M) {
     .to(st, { big: 1, duration: .20, ease: 'none' }, .70)
     .fromTo('.hl-4', { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: .05, ease: 'expo.out' }, .86)
     .to({}, { duration: .001 }, .999);
-  const SWAP = .545;                                              // the cut hidden inside the foam
+  const SWAP = .545;                                              // the cut hidden behind the bubbles
 
   /* --------------------------------------------------------------- bubbles UI */
   const bubBox = $('.bubbles'), bubBtns = $$('.bubbles button'), go = $('.go'), live = $('#live'), root = document.documentElement;
@@ -889,23 +850,25 @@ async function start(M) {
     ['pointerenter', 'focus'].forEach(n => el.addEventListener(n, () => hov(1))); ['pointerleave', 'blur'].forEach(n => el.addEventListener(n, () => hov(0)));
   });
 
-  /* ------------------------------------------------------------------- pull */
-  const pull = $('.pull'); let drag = null, moved = false, pullTw;
-  const heroTo = (p, dur) => { pullTw?.kill(); const o = { y: scrollY }; if (REDUCED) { scrollTo({ top: p * L.hero[1], behavior: 'instant' }); return; } pullTw = gsap.to(o, { y: p * L.hero[1], duration: dur, ease: 'power2.inOut', onUpdate: () => scrollTo({ top: o.y, behavior: 'instant' }) }); };
-  ['wheel', 'touchstart'].forEach(n => addEventListener(n, e => { if (!drag) pullTw?.kill(); }, { passive: true }));
-  pull.addEventListener('pointerdown', e => { drag = { y: e.clientY, s: scrollY }; moved = false; pull.setPointerCapture(e.pointerId); });
-  pull.addEventListener('pointermove', e => { if (!drag) return; const d = drag.y - e.clientY; if (Math.abs(d) > 5) moved = true; const p = clamp(drag.s / L.hero[1] + clamp(d / 150) * .20, 0, .21); scrollTo({ top: p * L.hero[1], behavior: 'instant' }); if (p >= .199) { drag = null; heroTo(.30, .9); } });
-  const endDrag = () => { if (!drag) return; drag = null; if (moved) heroTo(scrollY / L.hero[1] > .11 ? .30 : 0, .8); };
-  pull.addEventListener('pointerup', endDrag); pull.addEventListener('pointercancel', endDrag);
-  pull.addEventListener('click', () => { if (!moved) heroTo(.30, 2.1); });
+  /* ------------------------------------------------- the bottle turns in the air */
+  // it turns by itself, slower while the label faces you; drag it to turn it by hand
+  const spinEl = $('.spin'), turn = { a: 0, v: 0, hand: 0, drag: null };
+  spinEl.addEventListener('pointerdown', e => { turn.drag = e.clientX; turn.v = 0; spinEl.setPointerCapture(e.pointerId); spinEl.classList.add('on'); });
+  spinEl.addEventListener('pointermove', e => { if (turn.drag === null) return; const d = (e.clientX - turn.drag) * .011; turn.drag = e.clientX; turn.hand += d; turn.v = d * 60; });
+  ['pointerup', 'pointercancel'].forEach(n => spinEl.addEventListener(n, () => { turn.drag = null; spinEl.classList.remove('on'); }));
+  function bottleTurn(dt, free) {                                  // free: 1 while floating, 0 once the dive starts, so the label meets the camera
+    if (turn.drag === null) { turn.hand += turn.v * dt; turn.v *= Math.exp(-dt * 2.2); if (!REDUCED && free === 1 && Math.abs(turn.v) < .6) turn.a += dt * TAU / 15; }
+    const a = turn.a - .86 * Math.sin(turn.a) + turn.hand; return (a - Math.round(a / TAU) * TAU) * free;
+  }
 
   /* ------------------------------------------------------------------ sound */
   let ac = null, soundOn = false; const sBtn = $('.sound');
   sBtn.addEventListener('click', () => { soundOn = !soundOn; sBtn.setAttribute('aria-pressed', soundOn); sBtn.textContent = soundOn ? 'صدا: روشن' : 'صدا: خاموش'; if (soundOn) { ac ||= new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); snd('pop'); } });
   function snd(kind) {
-    if (!soundOn || !ac) return; const t = ac.currentTime, noise = (len, type, f, q, g, dec) => { const n = ac.sampleRate * len, b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (kind === 'open' && len > 1 ? (Math.random() > .82 ? 1 : .35) : 1); const s = ac.createBufferSource(); s.buffer = b; const fl = ac.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q; const a = ac.createGain(); a.gain.setValueAtTime(g, t); a.gain.exponentialRampToValueAtTime(.0001, t + dec); s.connect(fl).connect(a).connect(ac.destination); s.start(t); };
-    const o = ac.createOscillator(), a = ac.createGain(); o.frequency.setValueAtTime(kind === 'open' ? 620 : 880, t); o.frequency.exponentialRampToValueAtTime(kind === 'open' ? 140 : 260, t + .07); a.gain.setValueAtTime(.35, t); a.gain.exponentialRampToValueAtTime(.0001, t + .1); o.connect(a).connect(ac.destination); o.start(t); o.stop(t + .12);
-    if (kind === 'open') { noise(.06, 'highpass', 2600, .7, .5, .05); noise(2.4, 'highpass', 5200, .4, .16, 2.3); } else noise(.05, 'bandpass', 1800, 1, .25, .05);
+    if (!soundOn || !ac) return; const t = ac.currentTime, noise = (len, type, f, q, g, dec) => { const n = ac.sampleRate * len, b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (kind === 'fizz' && len > 1 ? (Math.random() > .82 ? 1 : .35) : 1); const s = ac.createBufferSource(); s.buffer = b; const fl = ac.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q; const a = ac.createGain(); a.gain.setValueAtTime(g, t); a.gain.exponentialRampToValueAtTime(.0001, t + dec); s.connect(fl).connect(a).connect(ac.destination); s.start(t); };
+    if (kind === 'fizz') { noise(2.4, 'highpass', 5200, .4, .16, 2.3); return; }
+    const o = ac.createOscillator(), a = ac.createGain(); o.frequency.setValueAtTime(880, t); o.frequency.exponentialRampToValueAtTime(260, t + .07); a.gain.setValueAtTime(.35, t); a.gain.exponentialRampToValueAtTime(.0001, t + .1); o.connect(a).connect(ac.destination); o.start(t); o.stop(t + .12);
+    noise(.05, 'bandpass', 1800, 1, .25, .05);
   }
 
   /* -------------------------------------------------------------- navigation */
@@ -914,7 +877,7 @@ async function start(M) {
   menuBtn.addEventListener('click', () => setMenu(!document.body.classList.contains('menu-open')));
   addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('menu-open')) { setMenu(false); menuBtn.focus(); } });
   function jump(hash) {
-    const el = $(hash); if (!el) return; pullTw?.kill();
+    const el = $(hash); if (!el) return;
     gsap.timeline().to(veil, { opacity: 1, duration: .24, ease: 'power2.out' })
       .add(() => { setMenu(false); measure(); scrollTo({ top: hash === '#hero' ? 0 : Math.ceil(pageY(el)), behavior: 'instant' }); sy = scrollY; snap = true; el.focus?.({ preventScroll: true }); history.replaceState(null, '', hash === '#hero' ? location.pathname + location.search : hash); })
       .to(veil, { opacity: 0, duration: .55, ease: 'power2.inOut' }, '+=.06');
@@ -950,7 +913,7 @@ async function start(M) {
   }
 
   /* ------------------------------------------------------------------- frame */
-  let sy = scrollY, vel = 0, snap = false, poppedSnd = false, time = 0, intro = { k: REDUCED ? 1 : 0 }, stepP = -1, stepK = 1;
+  let sy = scrollY, vel = 0, snap = false, dived = false, time = 0, intro = { k: REDUCED ? 1 : 0 }, stepP = -1, stepK = 1;
   const mouse = { x: 0, y: 0, sx: 0, sy: 0 };
   addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { mouse.x = e.clientX / W - .5; mouse.y = e.clientY / HH - .5; } }, { passive: true });
   const tmp = V3();
@@ -961,7 +924,7 @@ async function start(M) {
   function heroProgress() {
     let p = clamp(sy / L.hero[1]);
     if (!REDUCED) return p;
-    const stops = [0, .20, .34, .64, 1], s = stops[p < .1 ? 0 : p < .27 ? 1 : p < .46 ? 2 : p < .72 ? 3 : 4];   // still frames, cross-faded
+    const stops = [0, .64, 1], s = stops[p < .3 ? 0 : p < .72 ? 1 : 2];   // still frames, cross-faded
     if (stepP < 0) stepP = s; if (s !== stepP && stepK === 1) { stepK = 0; gsap.timeline().to(veil, { opacity: 1, duration: .28 }).add(() => { stepP = s; stepK = 1; }).to(veil, { opacity: 0, duration: .45 }); }
     return stepP;
   }
@@ -970,7 +933,7 @@ async function start(M) {
     const y = scrollY; if (snap || REDUCED) { sy = y; vel = 0; snap = false; } else { const k = 1 - Math.exp(-dt * 7.5); sy += (y - sy) * k; if (Math.abs(y - sy) < .3) sy = y; }
     mouse.sx += (mouse.x - mouse.sx) * (1 - Math.exp(-dt * 3)); mouse.sy += (mouse.y - mouse.sy) * (1 - Math.exp(-dt * 3));
     const p = heroProgress(); T.progress(p);
-    if (p > .208 && !poppedSnd) { poppedSnd = true; snd('open'); } if (p < .15) poppedSnd = false;
+    if (p > .40 && !dived) { dived = true; snd('fizz'); } if (p < .34) dived = false;
 
     const inHeroBar = y < L.tops[0] - HH * .5 && p < SWAP, sinceTop = L.tops[7], overlay = y > sinceTop - HH && y < sinceTop, inBar = inHeroBar || y > sinceTop - HH;
     bar.visible = inBar && !inHeroBar; G.uStudio.value = inBar && !inHeroBar ? 0 : 1; liquid.visible = !inBar || overlay || inHeroBar; studio.visible = !inBar || inHeroBar; studio.position.y = inHeroBar ? 1.31 : 0; veilQ.visible = false; heroF.visible = false;
@@ -1009,25 +972,22 @@ async function start(M) {
       row.visible = !inHeroBar && cx > X.buy + 3; capsG.visible = Math.abs(cx - X.buy) < 7; crateG.visible = Math.abs(cx - X.crate) < 7;
       const atFoot = cx < X.crate - 3; footCap.visible = atFoot; bottle.visible = inHeroBar || atFoot;
       bottle.position.set(inHeroBar ? 0 : X.foot, 0, 0); bottle.rotation.set(0, inHeroBar ? -.10 : .25, 0); bottle.scale.setScalar(1);
-      BODY = LEMON; lemonB.visible = true; genB.visible = false; heroU.uClip.value = 0; cap.visible = inHeroBar; heroU.uFill.value = inHeroBar ? lerp(2.01, 1.93, st.foam) : .13; heroU.uWet.value = inHeroBar ? 1 : .55;
+      BODY = LEMON; lemonB.visible = true; genB.visible = false; heroU.uClip.value = 0; cap.visible = inHeroBar; heroU.uFill.value = inHeroBar ? 2.01 : .13; heroU.uWet.value = inHeroBar ? 1 : .55;
       G.uBot.value.set(...(inHeroBar ? [0, 1, 1, 1] : cx > X.buy + 3 ? [X.since, GAP, VARS.length, 1] : atFoot ? [X.foot, 1, 1, 1] : [0, 1, 1, 0]));
       { const q = clamp((X.since - cx) / GAP, 0, VARS.length - 1), i = Math.floor(q), a = TL_LIQ[i], b = TL_LIQ[Math.min(i + 1, VARS.length - 1)], k = q - i; if (inHeroBar) G.uTab.value.copy(HERO.liqC); else if (atFoot) G.uTab.value.setRGB(.16, .13, .09); else G.uTab.value.setRGB(lerp(a[0], b[0], k), lerp(a[1], b[1], k), lerp(a[2], b[2], k)); }
-      if (inHeroBar) {                                             // bend, pop, spin away
+      if (inHeroBar) {                                             // floating, turning, then the dive
         G.uBgA.value.copy(FLAVOURS[0].lin); G.uBgB.value.copy(FLAVOURS[0].lin); G.uLevel.value = -.5; LU.uFR.value = 0; LU.uSurf.value = 0; LU.uCA.value.set(REDUCED ? 0 : -mouse.sx * .10, .02 + (REDUCED ? 0 : mouse.sy * .06), 1); LU.uCB.value.copy(LU.uCA.value);
         BU.uW.value = 3.44 * (W / HH) + 1; BU.uRise.value = REDUCED ? 0 : p * 5; BU.uFwd.value = 0; BU.uK.value = .8; BU.uDark.value = 1; BU.uAl.value = .75; bigs.forEach(b => b.m.visible = false); fruit.forEach(f => f.visible = false); spl.visible = false; bubBox.style.visibility = 'hidden';
         updateHeroSet(p, time);
-        { const up = 1 - smooth(.01, .13, p), tl = (.115 + (REDUCED ? 0 : Math.sin(time * .7) * .012)) * up + fall.y * .95; bottle.rotation.set(0, -.04 + fall.y * 1.6, tl); tmp.set(0, 1.2, 0).applyEuler(bottle.rotation); bottle.position.set(-tmp.x, 1.2 - tmp.y + fall.y * 3.3 + (REDUCED ? 0 : Math.sin(time * .9) * .018 * up), 0); bottle.updateMatrixWorld(); }
-        const k = st.pop, e = st.bend; uBend.value = Math.min(1, e * 1.1) * (1 - k * .35);
-        cap.position.set(e * -.012 + k * (mob ? .45 : .92), H - .052 + e * .02 + Math.sin(Math.min(k, 1) * Math.PI * .72) * .52, k * k * 1.75);
-        cap.rotation.set(k * 7.6, k * 3.4, e * .24 + k * 5.2); cap.visible = k < .995;
-        updateFoam(st.foam, time);
-        if (p > .412) { veilQ.visible = st.veil > .001; foamVeil(st.veil); }
-        // the handle sits just under the cap
-        tmp.set(.15, H - .06, 0).applyMatrix4(bottle.matrixWorld).project(cam); pull.style.transform = `translate(${((tmp.x * .5 + .5) * W + (mob ? 46 : 58)).toFixed(1)}px,${((-tmp.y * .5 + .5) * HH + 4 - st.bend * 26).toFixed(1)}px)`;
-      } else foam.visible = false;
-      if (bottle.visible) { updateSlides(time); updateFizz(time, inHeroBar ? st.pop * 1.4 : 0); }
+        { const t = REDUCED ? 0 : time, up = 1 - smooth(.26, .42, p);
+          bottle.rotation.set((.05 + Math.sin(t * .62) * .055 + mouse.sy * .10) * up, -.04 + bottleTurn(fall.y > .02 ? 0 : dt, up) + smooth(0, .40, p) * TAU + fall.y * 1.6, (.115 + Math.sin(t * .47 + 1) * .035 - mouse.sx * .08) * up + fall.y * .95, 'ZXY');
+          tmp.set(0, 1.2, 0).applyEuler(bottle.rotation); bottle.position.set(-tmp.x, 1.2 - tmp.y + fall.y * 3.3 + Math.sin(t * .9) * .07 * up, -tmp.z); }
+        cap.position.set(0, H - .052, 0); cap.rotation.set(0, 0, 0);
+        if (st.veil > .001) { veilQ.visible = true; foamVeil(st.veil); }
+      }
+      if (bottle.visible) { updateSlides(time); updateFizz(time, inHeroBar ? .5 + smooth(.2, .45, p) * 2 : 0); }
     }
-    pull.style.opacity = inHeroBar ? st.pull * intro.k : 0; pull.style.visibility = inHeroBar && st.pull > .05 ? 'visible' : 'hidden';
+    spinEl.style.visibility = inHeroBar && p < .3 ? 'visible' : 'hidden';
 
     /* ---- studio */
     if (!inBar) {
@@ -1050,7 +1010,7 @@ async function start(M) {
       });
       spl.visible = burst.t < 1; if (spl.visible) { splS.forEach((s, i) => { const d = burst.r * .8 + s.v * burst.t; o3.position.copy(burst.o).addScaledVector(s.d, d); o3.position.y -= burst.t * burst.t * .5; o3.rotation.set(0, 0, 0); o3.scale.setScalar(s.s * (1 - burst.t) + 1e-4); o3.updateMatrix(); spl.setMatrixAt(i, o3.matrix); }); spl.instanceMatrix.needsUpdate = true; }
       // bottle: enters from below, swaps side with every flavour, leaves upward
-      const showB = act > 0 || enter > 0 && !inHero; const leave = smooth(L.tops[7] - HH * 1.45, L.tops[7] - HH * 1.02, sy); bottle.visible = showB && leave < .999; foam.visible = false; cap.visible = true; uBend.value = 0; cap.position.set(0, H - .052, 0); cap.rotation.set(0, 0, 0);
+      const showB = act > 0 || enter > 0 && !inHero; const leave = smooth(L.tops[7] - HH * 1.45, L.tops[7] - HH * 1.02, sy); bottle.visible = showB && leave < .999; cap.visible = true; cap.position.set(0, H - .052, 0); cap.rotation.set(0, 0, 0);
       if (bottle.visible) {
         const i0 = clamp(Math.floor(fIdx), 0, 6), fr = clamp(fIdx - i0), side = i => i % 2 ? 1 : -1, sx = lerp(side(i0), side(Math.min(i0 + 1, 6)), fr);
         const into = fIdx < 0 ? -fIdx : 0, out = leave, drift = clamp((sy - L.tops[clamp(act, 0, 6)]) / (HH * .5), -1, 1);
@@ -1102,8 +1062,8 @@ async function start(M) {
   entrances(); ScrollTrigger.refresh(); measure();
   tick(); await breathe();
   // compile and draw every set once so scrolling never hits a cold shader
-  const vis = [bar, studio, row, capsG, crateG, bottle, foam, liquid, veilQ, heroF, spl, ...fruit]; vis.forEach(o => o.visible = true); if (renderer.compileAsync) await Promise.race([renderer.compileAsync(scene, cam), new Promise(r => setTimeout(r, 9000))]); tick();
-  cam.position.set(0, 1, 8); cam.lookAt(0, 1, 0); bigs.forEach(b => b.m.visible = true); render(); liquid.visible = veilQ.visible = false; for (const x of [X.since - 3, X.since - 9, X.buy, X.crate, X.foot]) { cam.position.set(x, 1.4, 8); cam.lookAt(x, 1, 0); render(); await breathe(); } foam.visible = spl.visible = false; await breathe();
+  const vis = [bar, studio, row, capsG, crateG, bottle, liquid, veilQ, heroF, spl, ...fruit]; vis.forEach(o => o.visible = true); if (renderer.compileAsync) await Promise.race([renderer.compileAsync(scene, cam), new Promise(r => setTimeout(r, 9000))]); tick();
+  cam.position.set(0, 1, 8); cam.lookAt(0, 1, 0); bigs.forEach(b => b.m.visible = true); render(); liquid.visible = veilQ.visible = false; for (const x of [X.since - 3, X.since - 9, X.buy, X.crate, X.foot]) { cam.position.set(x, 1.4, 8); cam.lookAt(x, 1, 0); render(); await breathe(); } spl.visible = false; await breathe();
   sy = scrollY; update(0); render(); tick();
 
   if (location.hash && $(location.hash)) { scrollTo({ top: pageY($(location.hash)), behavior: 'instant' }); snap = true; }

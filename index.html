@@ -48,21 +48,16 @@
   <button class="sound" type="button" aria-pressed="false">صدا: خاموش</button>
 </header>
 
-<p class="unofficial">کانسپت غیررسمی، بلونا</p>
 
 <main>
   <!-- HERO -->
-  <section id="hero" aria-label="باز کردن شیشه">
+  <section id="hero" aria-label="لیموناد زمزم">
     <div class="stage">
       <h1 class="hl hl-1">صدای باز شدن این شیشه رو یادته؟</h1>
-      <p class="hl hl-2" >تَق!</p>
       <p class="hl hl-3">نفست رو نگه دار.</p>
       <p class="hl hl-4">یکی رو بترکون.</p>
 
-      <button class="pull" type="button" aria-label="در شیشه را باز کن">
-        <span class="pull-ring" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M5 14l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-        <span class="pull-txt">بکش بالا</span>
-      </button>
+      <div class="spin" aria-hidden="true"></div>
 
       <div class="bubbles" role="group" aria-label="حباب‌های طعم">
         <button type="button" data-f="0">لیموناد</button>
@@ -206,7 +201,7 @@
 <footer id="contact" tabindex="-1" aria-label="تماس">
   <div class="ft-top">
     <h2 data-in>شیشه‌اش رو پس بیار.</h2>
-    <button class="btn again" type="button">یکی دیگه باز کن</button>
+    <button class="btn again" type="button">برگرد اول صفحه</button>
   </div>
   <div class="ft">
     <address>
@@ -235,6 +230,6 @@
   </div>
 </footer>
 
-<noscript><style>body{overflow:auto!important}#loader,.pull,.bubbles,.hl-2,.hl-3,.hl-4{display:none!important}</style></noscript>
+<noscript><style>body{overflow:auto!important}#loader,.spin,.bubbles,.hl-3,.hl-4{display:none!important}</style></noscript>
 </body>
 </html>
