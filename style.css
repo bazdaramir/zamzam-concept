@@ -73,17 +73,22 @@ main,footer{position:relative;z-index:3}
 
 /* ---------- hero ---------- */
 #hero{height:460vh;height:460svh}
+@media (min-width:768px) and (prefers-reduced-motion:no-preference){#hero{height:860vh;height:860svh}}   /* 400 of these are the bottle in the air */
 .stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
 .hl{position:absolute;inset-inline:var(--gut);text-shadow:0 2px 30px rgb(20 6 3/.55)}
 .hl span{display:inline-block}
 .hl-1{bottom:9.5%}
-.hl-3,.hl-4{opacity:0}
+.hl-a,.hl-b,.hl-3,.hl-4{opacity:0}
+.hl-a,.hl-b{bottom:9.5%;color:#2a0e07;text-shadow:none}
 .hl-3{bottom:14%}
 .hl-4{top:82px;text-align:center}
 @media (min-width:768px){
   .hl-1{bottom:auto;top:50%;translate:0 -50%;inset-inline:var(--gut) auto;width:min(41vw,600px)}
   .hl-1{width:min(35vw,520px);font-size:clamp(40px,4.3vw,62px)}
   .hl-1{color:#2a0e07;text-shadow:none}
+  .hl-a,.hl-b{bottom:auto;top:50%;translate:0 -50%;width:min(35vw,520px);font-size:clamp(40px,4.3vw,62px)}
+  .hl-a{inset-inline:var(--gut) auto}
+  .hl-b{inset-inline:auto var(--gut)}
   .hl-3{bottom:auto;top:46%;inset-inline:0;text-align:center}
   .hl-4{top:11%}
 }

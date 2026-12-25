@@ -691,9 +691,9 @@ async function start(M) {
   const dropsS = Array.from({ length: dropsN }, (_, i) => { const r = rng(i * 41 + 9); r(); const a = r() * TAU, d = .42 + Math.pow(r(), .8) * 1.75; return { x: Math.cos(a) * d, y: Math.sin(a) * d * .74, z: (r() - .4) * 1.5, s: .010 + Math.pow(r(), 3) * .046, w: r() * 6, e: .8 + r() * .5 }; });
   const fall = { y: REDUCED ? 0 : 1, sp: REDUCED ? 1 : 0 };
   function updateHeroSet(p, t) {
-    heroF.visible = p < .47; if (!heroF.visible) return; const out = smooth(.12, .46, p), go = 1 + out * 1.5, w = clamp(W / HH / 1.6, .7, 1.25);
-    heroI.forEach(m => { const u = m.userData, q = u.p, k = u.k, b = REDUCED ? 0 : Math.sin(t * .7 + u.s) * .035; m.visible = k > .001; m.position.set(q.x * w * k * go, 1.31 + q.y * k * go + b + out * (.5 + q.z * .4), q.z * k + out * .6); m.rotation.set(u.r.x + (1 - k) * 2.2 + Math.sin(t * .35 + u.s) * .10 + out * .8, u.r.y + t * .05, u.r.z + (1 - k) * 2.6 + out * .7); m.scale.setScalar(Math.max(.001, .35 + .65 * k)); });
-    dropsS.forEach((d, i) => { const k = Math.min(1.2, fall.sp * d.e + (REDUCED ? .2 : 0)); o3.position.set(d.x * w * k * go, 1.31 + d.y * k * go + Math.sin(t * .8 + d.w) * .02, d.z * k); o3.rotation.set(0, 0, 0); const sz = d.s * clamp(fall.sp * 1.4); o3.scale.set(sz, sz * (1 + .1 * Math.sin(t * 2 + d.w)), sz); o3.updateMatrix(); dropsH.setMatrixAt(i, o3.matrix); }); dropsH.instanceMatrix.needsUpdate = true;
+    heroF.visible = p < .47; if (!heroF.visible) return; const out = smooth(.12, .46, p), go = 1 + out * 1.5 + Math.sin(air * Math.PI) * .22, w = clamp(W / HH / 1.6, .7, 1.25), ro = smooth(.04, 1, air) * Math.PI, bk = smooth(.05, .2, air) * (1 - smooth(.86, 1, air)) * 1.1, cr = Math.cos(ro), sr = Math.sin(ro);
+    heroI.forEach(m => { const u = m.userData, q = u.p, k = u.k, b = REDUCED ? 0 : Math.sin(t * .7 + u.s) * .035; m.visible = k > .001; m.position.set((q.x * cr - q.y * sr * 1.5) * w * k * go, 1.31 + (q.y * cr + q.x * sr / 1.5) * k * go + b + out * (.5 + q.z * .4), q.z * k + out * .6 - bk); m.rotation.set(u.r.x + air * 1.6 * Math.sin(u.s * 3) + (1 - k) * 2.2 + Math.sin(t * .35 + u.s) * .10 + out * .8, u.r.y + t * .05, u.r.z + ro * .8 + (1 - k) * 2.6 + out * .7); m.scale.setScalar(Math.max(.001, .35 + .65 * k)); });
+    dropsS.forEach((d, i) => { const k = Math.min(1.2, fall.sp * d.e + (REDUCED ? .2 : 0)); o3.position.set((d.x * cr - d.y * sr * 1.5) * w * k * go, 1.31 + (d.y * cr + d.x * sr / 1.5) * k * go + Math.sin(t * .8 + d.w) * .02, d.z * k); o3.rotation.set(0, 0, 0); const sz = d.s * clamp(fall.sp * 1.4); o3.scale.set(sz, sz * (1 + .1 * Math.sin(t * 2 + d.w)), sz); o3.updateMatrix(); dropsH.setMatrixAt(i, o3.matrix); }); dropsH.instanceMatrix.needsUpdate = true;
   }
   // pomegranate seeds
   {
@@ -762,7 +762,7 @@ async function start(M) {
     G.uResY.value = tier === 'high' && composer ? HH * dpr : HH * dpr; LU.uAsp.value = W / HH;
   }
   function measure() {
-    L = { hero: [0, $('#hero').offsetHeight - HH], tops: secs.map(pageY), since: [pageY($('#since')), pageY($('#since')) + $('#since').offsetHeight - HH], buy: pageY($('#buy')), buyEnd: pageY($('#buy')) + $('#buy').offsetHeight - HH, co: pageY($('#company')), coEnd: pageY($('#company')) + $('#company').offsetHeight - HH, foot: pageY($('footer')), end: document.documentElement.scrollHeight - HH };
+    L = { hero: [0, $('#hero').offsetHeight - HH], air: Math.max(0, $('#hero').offsetHeight - 4.62 * HH), tops: secs.map(pageY), since: [pageY($('#since')), pageY($('#since')) + $('#since').offsetHeight - HH], buy: pageY($('#buy')), buyEnd: pageY($('#buy')) + $('#buy').offsetHeight - HH, co: pageY($('#company')), coEnd: pageY($('#company')) + $('#company').offsetHeight - HH, foot: pageY($('footer')), end: document.documentElement.scrollHeight - HH };
   }
   function placeBigs() {
     const D = [[1.55, .42, .50], [-1.62, .30, .56], [.10, .18, .62], [-.78, -.82, .46], [.98, -.72, .52], [-2.22, -.70, .34]];
@@ -778,6 +778,10 @@ async function start(M) {
   ] : [
     [0, [0, 1.36, 4.95], [0, 1.25, 0], 0], [.16, [0, 1.40, 4.6], [0, 1.25, 0], 0], [.32, [.10, 1.30, 3.1], [0, 1.16, 0], 0], [.43, [.04, 1.12, 1.35], [0, 1.02, 0], 0],
     [.50, [0, 1.02, .50], [0, .98, 0], 0], [.545, [0, 1.0, .42], [0, .98, 0], 0], [1, [0, 1.0, .42], [0, .98, 0], 0],
+  ];
+  const AIR = [
+    [0, [0, 0, 0], [0, 0, 0], 0], [.13, [0, .02, .05], [0, .25, .02], 0], [.38, [-1.0, .02, .62], [.22, TAU, -.46], 0],
+    [.63, [.98, .02, .50], [-.22, TAU * 2, .46], 0], [.73, [.72, .05, .10], [-.10, TAU * 2, 1.25], 0], [.87, [.08, .06, -.30], [.08, TAU * 2, 4.4], 0], [1, [0, 0, 0], [0, TAU * 2, TAU], 0],
   ];
   function track(keys, p) {
     let i = 0; while (i < keys.length - 2 && p > keys[i + 1][0]) i++;
@@ -805,8 +809,12 @@ async function start(M) {
   const st = { veil: 0, fwd: 0, rise: 0, surf: 0, big: 0 };
   const h1 = $('.hl-1'); h1.innerHTML = h1.textContent.split(' ').map(w => `<span>${w}</span>`).join(' ');
   const T = gsap.timeline({ paused: true, defaults: { ease: 'power2.inOut' } });
-  T.to(h1, { opacity: 0, y: -40, duration: .09, ease: 'power2.in' }, .16)
-    .to(st, { veil: 1, duration: .115, ease: 'power1.in' }, .385)
+  const airT = gsap.timeline({ paused: true });                     // the words of the weightless act
+  airT.to(h1, { opacity: 0, y: -40, duration: .06, ease: 'power2.in' }, .13)
+    .fromTo('.hl-a', { opacity: 0, y: 34 }, { opacity: 1, y: 0, duration: .06, ease: 'power3.out' }, .29).to('.hl-a', { opacity: 0, y: -34, duration: .05, ease: 'power2.in' }, .45)
+    .fromTo('.hl-b', { opacity: 0, y: 34 }, { opacity: 1, y: 0, duration: .06, ease: 'power3.out' }, .53).to('.hl-b', { opacity: 0, y: -34, duration: .05, ease: 'power2.in' }, .66)
+    .to({}, { duration: .001 }, .999);
+  T.to(st, { veil: 1, duration: .115, ease: 'power1.in' }, .385)
     .to(st, { surf: 1, duration: .02 }, .50)
     .to(st, { veil: 0, duration: .075, ease: 'power1.in' }, .546)
     .to(st, { fwd: 17, duration: .30, ease: 'expo.out' }, .53)
@@ -849,7 +857,7 @@ async function start(M) {
 
   /* ------------------------------------------------- the bottle turns in the air */
   // it turns by itself, slower while the label faces you; drag it to turn it by hand
-  const spinEl = $('.spin'), turn = { a: 0, v: 0, hand: 0, drag: null };
+  let spinX = 0; const spinEl = $('.spin'), turn = { a: 0, v: 0, hand: 0, drag: null };
   spinEl.addEventListener('pointerdown', e => { turn.drag = e.clientX; turn.v = 0; spinEl.setPointerCapture(e.pointerId); spinEl.classList.add('on'); });
   spinEl.addEventListener('pointermove', e => { if (turn.drag === null) return; const d = (e.clientX - turn.drag) * .011; turn.drag = e.clientX; turn.hand += d; turn.v = d * 60; });
   ['pointerup', 'pointercancel'].forEach(n => spinEl.addEventListener(n, () => { turn.drag = null; spinEl.classList.remove('on'); }));
@@ -901,8 +909,8 @@ async function start(M) {
   function setInk() {
     const y = scrollY + 40; let dark = false; root.classList.toggle('in-rest', y >= L.tops[6] && y < L.tops[7]);
     if (y >= L.tops[0]) { for (let i = 0; i < 6; i++) if (y >= L.tops[i] && y < L.tops[i + 1]) dark = FLAVOURS[i].dark; }
-    else if (scrollY > L.hero[1] * .7 && chosen >= 0) dark = FLAVOURS[chosen].dark;
-    else if (scrollY < L.hero[1] * .60) dark = true;
+    else if (scrollY > heroY(.7) && chosen >= 0) dark = FLAVOURS[chosen].dark;
+    else if (scrollY < heroY(.60)) dark = true;
     const v = dark ? '#2a0e07' : '#EFE6D2'; if (v !== inkNow) { inkNow = v; root.style.setProperty('--ink', v); }
     const s = scrollY + HH * .45, cur = s >= L.foot ? 4 : s >= L.co ? 3 : s >= L.buy ? 2 : s >= L.since[0] ? 1 : s >= L.tops[0] ? 0 : -1;
     document.body.classList.toggle('solid', scrollY > L.tops[6] + 40);
@@ -918,8 +926,9 @@ async function start(M) {
     cam.position.copy(p.p); if (!REDUCED) { cam.position.x += mouse.sx * .22; cam.position.y -= mouse.sy * .12; }
     cam.lookAt(p.t); cam.setViewOffset(W, HH, p.s * W, (p.sy || 0) * HH, W, HH);
   }
+  let air = 0; const heroY = q => L.air + (L.hero[1] - L.air) * q;
   function heroProgress() {
-    let p = clamp(sy / L.hero[1]);
+    air = L.air ? clamp(sy / L.air) : 0; let p = clamp((sy - L.air) / (L.hero[1] - L.air));
     if (!REDUCED) return p;
     const stops = [0, .64, 1], s = stops[p < .3 ? 0 : p < .72 ? 1 : 2];   // still frames, cross-faded
     if (stepP < 0) stepP = s; if (s !== stepP && stepK === 1) { stepK = 0; gsap.timeline().to(veil, { opacity: 1, duration: .28 }).add(() => { stepP = s; stepK = 1; }).to(veil, { opacity: 0, duration: .45 }); }
@@ -929,7 +938,7 @@ async function start(M) {
     if (!REDUCED) time += dt; G.uTime.value = time;
     const y = scrollY; if (snap || REDUCED) { sy = y; vel = 0; snap = false; } else { const k = 1 - Math.exp(-dt * 7.5); sy += (y - sy) * k; if (Math.abs(y - sy) < .3) sy = y; }
     mouse.sx += (mouse.x - mouse.sx) * (1 - Math.exp(-dt * 3)); mouse.sy += (mouse.y - mouse.sy) * (1 - Math.exp(-dt * 3));
-    const p = heroProgress(); T.progress(p);
+    const p = heroProgress(); T.progress(p); airT.progress(L.air ? air : lerp(.10, .24, clamp((p - .14) / .12)));
     if (p > .40 && !dived) { dived = true; snd('fizz'); } if (p < .34) dived = false;
 
     const inHeroBar = y < L.tops[0] - HH * .5 && p < SWAP, sinceTop = L.tops[7], overlay = y > sinceTop - HH && y < sinceTop, inBar = inHeroBar || y > sinceTop - HH;
@@ -974,11 +983,12 @@ async function start(M) {
       { const q = clamp((X.since - cx) / GAP, 0, VARS.length - 1), i = Math.floor(q), a = TL_LIQ[i], b = TL_LIQ[Math.min(i + 1, VARS.length - 1)], k = q - i; if (inHeroBar) G.uTab.value.copy(HERO.liqC); else if (atFoot) G.uTab.value.setRGB(.16, .13, .09); else G.uTab.value.setRGB(lerp(a[0], b[0], k), lerp(a[1], b[1], k), lerp(a[2], b[2], k)); }
       if (inHeroBar) {                                             // floating, turning, then the dive
         G.uBgA.value.copy(FLAVOURS[0].lin); G.uBgB.value.copy(FLAVOURS[0].lin); G.uLevel.value = -.5; LU.uFR.value = 0; LU.uSurf.value = 0; LU.uCA.value.set(REDUCED ? 0 : -mouse.sx * .10, .02 + (REDUCED ? 0 : mouse.sy * .06), 1); LU.uCB.value.copy(LU.uCA.value);
-        BU.uW.value = 3.44 * (W / HH) + 1; BU.uRise.value = REDUCED ? 0 : p * 5; BU.uFwd.value = 0; BU.uK.value = .8; BU.uDark.value = 1; BU.uAl.value = .75; bigs.forEach(b => b.m.visible = false); fruit.forEach(f => f.visible = false); spl.visible = false; bubBox.style.visibility = 'hidden';
+        BU.uW.value = 3.44 * (W / HH) + 1; BU.uRise.value = REDUCED ? 0 : p * 5 + air * 7; BU.uFwd.value = 0; BU.uK.value = .8; BU.uDark.value = 1; BU.uAl.value = .75; bigs.forEach(b => b.m.visible = false); fruit.forEach(f => f.visible = false); spl.visible = false; bubBox.style.visibility = 'hidden';
         updateHeroSet(p, time);
-        { const t = REDUCED ? 0 : time, up = 1 - smooth(.26, .42, p);
-          bottle.rotation.set((.05 + Math.sin(t * .62) * .055 + mouse.sy * .10) * up, -.04 + bottleTurn(fall.y > .02 ? 0 : dt, up) + smooth(0, .40, p) * TAU + fall.y * 1.6, (.115 + Math.sin(t * .47 + 1) * .035 - mouse.sx * .08) * up + fall.y * .95, 'ZXY');
-          tmp.set(0, 1.2, 0).applyEuler(bottle.rotation); bottle.position.set(-tmp.x, 1.2 - tmp.y + fall.y * 3.3 + Math.sin(t * .9) * .07 * up, -tmp.z); }
+        { const F = track(AIR, air), t = REDUCED ? 0 : time, up = 1 - smooth(.26, .42, p);
+          bottle.rotation.set((.05 + Math.sin(t * .62) * .055 + mouse.sy * .10) * up + F.t.x, -.04 + F.t.y + bottleTurn(fall.y > .02 ? 0 : dt, up) + smooth(0, .40, p) * TAU + fall.y * 1.6, (.115 + Math.sin(t * .47 + 1) * .035 - mouse.sx * .08) * up + fall.y * .95 + F.t.z, 'ZXY');
+          tmp.set(0, 1.2, 0).applyEuler(bottle.rotation); bottle.position.set(F.p.x - tmp.x, 1.2 + F.p.y - tmp.y + fall.y * 3.3 + Math.sin(t * .9) * .07 * up, F.p.z - tmp.z);
+          LU.uCA.value.x -= F.p.x * .16; const sx = Math.round(tmp.set(F.p.x, 1.2, F.p.z).project(cam).x * W / 2); if (sx !== spinX) spinEl.style.translate = `${spinX = sx}px 0`; }
         cap.position.set(0, H - .052, 0); cap.rotation.set(0, 0, 0);
         if (st.veil > .001) { veilQ.visible = true; foamVeil(st.veil); }
       }
