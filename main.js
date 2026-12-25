@@ -47,7 +47,6 @@ const MODS = {
   comp: 'three/addons/postprocessing/EffectComposer.js',
   rp: 'three/addons/postprocessing/RenderPass.js',
   bloom: 'three/addons/postprocessing/UnrealBloomPass.js',
-  out: 'three/addons/postprocessing/OutputPass.js',
   smaa: 'three/addons/postprocessing/SMAAPass.js',
   sp: 'three/addons/postprocessing/ShaderPass.js',
   bgu: 'three/addons/utils/BufferGeometryUtils.js',
@@ -116,7 +115,7 @@ async function start(M) {
   const G = {
     uTime: { value: 0 }, uLamp: { value: V3(-2.1, 2.75, -1.1) }, uLampC: { value: new THREE.Color(1, .52, .215) }, uLampI: { value: 2.2 },
     uStudio: { value: 0 }, uBgA: { value: HERO.lin.clone() }, uBgB: { value: HERO.lin.clone() },
-    uLevel: { value: -.5 }, uResY: { value: 1 },
+    uLevel: { value: -.5 }, uResY: { value: 1 }, uBackT: { value: null }, uPV: { value: new THREE.Matrix4() },
     uLiqA: { value: HERO.liqC.clone() }, uLiqB: { value: HERO.liqC.clone() },
     uCloud: { value: new THREE.Vector2(0, 0) }, uDens: { value: new THREE.Vector2(1.25, 1.25) },
     uBot: { value: new THREE.Vector4(0, 1, 1, 1) }, uTab: { value: HERO.liqC.clone() },   // x0, spacing, count, strength
@@ -303,7 +302,7 @@ async function start(M) {
       normalMap: drops.normal, roughnessMap: drops.rough, normalScale: new THREE.Vector2(.72, .72),
       transparent: !high,
     });
-    if (high) { m.transmission = 1; m.thickness = .6; m.attenuationColor = col('#3A140C'); m.attenuationDistance = .2; }
+    if (high) m.defines.HIGLASS = '';
     m.userData.U = U;
     m.customProgramCacheKey = () => `glass${high}${inst}`;
     m.onBeforeCompile = sh => {
@@ -319,7 +318,7 @@ async function start(M) {
       sh.fragmentShader = sh.fragmentShader
         .replace('#include <common>', `#include <common>
           varying vec3 vWP2; varying vec3 vWN; varying vec2 vRU; varying float vLY; varying float vR; varying vec3 vLP;
-          uniform float uArt,uClip; uniform sampler2D uPrint,uNeck,uBackP; uniform vec3 uTint; vec3 gArt=vec3(0.);
+          uniform float uArt,uClip; uniform sampler2D uBackT; uniform mat4 uPV; uniform sampler2D uPrint,uNeck,uBackP; uniform vec3 uTint; vec3 gArt=vec3(0.);
           uniform float uFill,uLabOn,uOwn,uOwnD,uWet; uniform vec3 uOwnC,uInk; uniform sampler2D uLabel; float gLab=0.; float gA=1.;
           ${WORLD}`)
         .replace('#include <map_fragment>', `
@@ -347,24 +346,22 @@ async function start(M) {
           vec3 lampD=normalize(uLamp-vWP2); if(uStudio>.5) lampD=normalize(vec3(-.8,.6,.35));
           float wrap=clamp(dot(N0,lampD)*.5+.55,0.,1.);
           vec3 back=world(vWP2+r1*ch,r2,.10,below);
-          #ifdef USE_TRANSMISSION
-            material.transmission=transmission; material.ior=ior;
-            vec4 tr=getIBLVolumeRefraction(N,-V,material.roughness,vec3(1.),material.specularColor,material.specularF90,vWP2,modelMatrix,viewMatrix,projectionMatrix,0.,ior,ch*.9,vec3(1.),1e5);
-            back=mix(tr.rgb,back,.38*inLiq);
+          #ifdef HIGLASS
+            if(uStudio>.5){ vec4 cp=uPV*vec4(vWP2+r1*ch+r2*.62,1.); vec2 su=abs(cp.xy/cp.w*.5+.5); su=1.-abs(1.-su); back=mix(texture2D(uBackT,su).rgb,back,.22*inLiq); }
           #endif
           back=mix(back,vec3(dot(back,vec3(.42,.42,.16))),mix(.55,.25,uStudio)*uArt)*(1.+.75*uArt*(1.-uStudio)); vec3 lampRim=uLampC*pow(1.-face,2.2)*max(dot(N0,lampD)+.35,0.);
           vec3 inside=back*T*mix(vec3(1.25),vec3(.62,1.30,.42),uArt)+liq*cloud*(wrap*wrap*1.15+.05)*mix(uLampC*2.2,vec3(1.35),uStudio);
-          inside+=liq*lampRim*(1.-uStudio*.6)*.55; float sg=uArt*uStudio; inside*=mix(1.,mix(.50,1.,smoothstep(.05,.62,face)),uStudio*(1.-uArt)); inside*=mix(vec3(1.),mix(vec3(.10,.30,.07),vec3(.60,.80,.42),smoothstep(.10,.95,face)),sg); clear*=mix(vec3(1.),mix(vec3(.16,.36,.10),vec3(.80,.92,.62),smoothstep(.15,.9,face)),sg);
+          inside+=liq*lampRim*(1.-uStudio*.6)*.55; float sg=uArt*uStudio; inside*=mix(1.,mix(.50,1.,smoothstep(.05,.62,face)),uStudio*(1.-uArt)); inside*=mix(vec3(1.),mix(vec3(.022,.095,.018),vec3(.20,.325,.115),smoothstep(.10,.95,face)),sg); clear*=mix(vec3(1.),mix(vec3(.05,.155,.035),vec3(.36,.50,.24),smoothstep(.15,.9,face)),sg);
           float men=exp(-pow((vLY-uFill)/.007,2.))*step(.06,uFill);
           vec3 refr=mix(back*clear,inside,inLiq)+men*(liq*.5+.12)*(back+.12)*smoothstep(.1,.4,face);
           { vec3 vr=normalize(cross(vec3(0.,1.,0.),-V)); float sx=dot(N0,vr); float brk=.75+.25*dot(N-N0,vr)*4.; float s1=smoothstep(.050,.020,abs(sx+.66))*.95+smoothstep(.022,.006,abs(sx+.50))*.40+smoothstep(.030,.010,abs(sx-.74))*.45; refr+=vec3(1.,1.,.88)*s1*clamp(brk,.2,1.4)*uStudio*.62*(1.-gLab*.6)*smoothstep(.05,.22,vLY); }
           vec3 ink=mix(uInk,gArt,uArt); vec3 lab=ink*(wrap*wrap*mix(mix(uLampC,vec3(.85,.80,.72),.55)*1.15,vec3(.85),uStudio)+mix(vec3(.40,.36,.30),vec3(.34),uStudio)); lab*=1.+.42*uArt; totalDiffuse=mix(refr,lab,gLab*.97); totalSpecular*=1.-gLab*.72;
-          #ifndef USE_TRANSMISSION
+          #ifndef HIGLASS
             float fr=pow(1.-face,2.);
             gA=mix(clamp(.30+fr*.8+gLab,0.,1.),1.,max(inLiq,smoothstep(.06,.0,vLY)));
           #endif`)
         .replace('#include <opaque_fragment>', `
-          #ifdef USE_TRANSMISSION
+          #ifdef HIGLASS
             diffuseColor.a=1.;
           #else
             diffuseColor.a=clamp(gA+dot(totalSpecular,vec3(.33)),0.,1.);
@@ -491,8 +488,8 @@ async function start(M) {
     m.renderOrder = 2; bar.add(m);
   }
 
-  /* ---- fizz inside the glass, only seen through real transmission */
-  const fizzN = 90, fizz = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 8, 6), new THREE.MeshBasicMaterial({ color: col('#e8ff9a').multiplyScalar(1.3) }), fizzN);
+  /* ---- fizz inside the glass, drawn softly over it */
+  const fizzN = 90, fizz = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 8, 6), new THREE.MeshBasicMaterial({ color: col('#e8ff9a'), transparent: true, opacity: .34, depthTest: false, depthWrite: false }), fizzN); fizz.renderOrder = 4;
   fizz.frustumCulled = false; bottle.add(fizz);
   const fizzS = Array.from({ length: fizzN }, (_, i) => { const r = rng(i * 37 + 3); r(); return { a: r() * TAU, d: .75 + r() * .2, o: r(), v: .5 + r(), s: .0022 + r() * .004 }; });
   function updateFizz(t, boost) {
@@ -728,13 +725,12 @@ async function start(M) {
     composer = new M.comp.EffectComposer(renderer, rt);
     composer.addPass(new M.rp.RenderPass(scene, cam));
     bloom = new M.bloom.UnrealBloomPass(new THREE.Vector2(4, 4), .32, .55, 1.05); composer.addPass(bloom);
-    composer.addPass(new M.out.OutputPass());
-    composer.addPass(new M.smaa.SMAAPass(4, 4));
     grainPass = new M.sp.ShaderPass({
-      uniforms: { tDiffuse: { value: null }, uT: { value: 0 }, uV: { value: 1 } }, vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-      fragmentShader: `varying vec2 vUv;uniform sampler2D tDiffuse;uniform float uT,uV;float h(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
-        void main(){vec3 c=texture2D(tDiffuse,vUv).rgb;float l=dot(c,vec3(.3,.6,.1));float n=h(gl_FragCoord.xy+fract(uT)*917.)-.5;c+=n*mix(.026,.050,uV)*(1.-l*.6);c*=1.-uV*.34*smoothstep(.35,.95,length(vUv-.5));gl_FragColor=vec4(c,1.);}`,
-    }); composer.addPass(grainPass);
+      uniforms: { tDiffuse: { value: null }, uT: { value: 0 }, uV: { value: 1 }, toneMappingExposure: { value: 1 } }, vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+      fragmentShader: `#include <tonemapping_pars_fragment>
+        varying vec2 vUv;uniform sampler2D tDiffuse;uniform float uT,uV;float h(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+        void main(){vec3 c=sRGBTransferOETF(vec4(ACESFilmicToneMapping(texture2D(tDiffuse,vUv).rgb),1.)).rgb;float l=dot(c,vec3(.3,.6,.1));float n=h(gl_FragCoord.xy+fract(uT)*917.)-.5;c+=n*mix(.026,.050,uV)*(1.-l*.6);c*=1.-uV*.34*smoothstep(.35,.95,length(vUv-.5));gl_FragColor=vec4(c,1.);}`,
+    }); composer.addPass(grainPass); composer.addPass(new M.smaa.SMAAPass(4, 4));
     document.body.classList.add('has-composer');
   }
   if (tier === 'high') buildComposer();
@@ -748,8 +744,9 @@ async function start(M) {
 
   /* ---------------------------------------------------------------- layout */
   const backRT = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, depthBuffer: false }), backScene = new THREE.Scene();
-  const backQ = new THREE.Mesh(liquid.geometry, new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, toneMapped: false, uniforms: LU, vertexShader: liquid.material.vertexShader, fragmentShader: `varying vec2 vUv;uniform float uAsp,uSpin;uniform vec3 uCA;${WORLD}${CITRUS} void main(){ vec2 s=(vUv-.5)*vec2(uAsp,1.)*2.; gl_FragColor=vec4(backd(s,uBgA,uCA.xy,1.),1.); }` }));
-  backQ.frustumCulled = false; backScene.add(backQ); LU.uBack = { value: backRT.texture }; LU.uPre = { value: 0 };
+  const backQ = new THREE.Mesh(liquid.geometry, new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, vertexShader: liquid.material.vertexShader, fragmentShader: liquid.material.fragmentShader }));
+  backQ.material.uniforms = { ...LU, uPre: { value: 0 }, uBack: { value: null }, uOver: { value: 0 } };
+  backQ.frustumCulled = false; backScene.add(backQ); LU.uBack = { value: backRT.texture }; LU.uPre = { value: 0 }; G.uBackT.value = backRT.texture;
   let W = 1, HH = 1, mob = true, dprMax = 1, dpr = 1, L = {};
   const secs = [...FLAVOURS.map(f => $('#' + f.id)), $('#f-rest'), $('#since')];
   const pageY = el => el.getBoundingClientRect().top + scrollY;
@@ -938,7 +935,7 @@ async function start(M) {
     const inHeroBar = y < L.tops[0] - HH * .5 && p < SWAP, sinceTop = L.tops[7], overlay = y > sinceTop - HH && y < sinceTop, inBar = inHeroBar || y > sinceTop - HH;
     bar.visible = inBar && !inHeroBar; G.uStudio.value = inBar && !inHeroBar ? 0 : 1; liquid.visible = !inBar || overlay || inHeroBar; studio.visible = !inBar || inHeroBar; studio.position.y = inHeroBar ? 1.31 : 0; veilQ.visible = false; heroF.visible = false;
     LU.uOver.value = overlay ? 1 : 0; liquid.renderOrder = overlay ? 50 : -10; liquid.material.transparent = overlay;
-    LU.uFoam.value = 0; LU.uPre.value = inHeroBar ? 1 : 0; LU.uSpin.value = REDUCED ? 0 : sy / HH * .22;
+    LU.uFoam.value = 0; LU.uPre.value = inHeroBar || !inBar && y >= L.tops[0] && L.tops.every(t => y >= t || y <= t - HH) ? 1 : 0; LU.uSpin.value = REDUCED ? 0 : sy / HH * .22;
 
     /* boundary between two flavours: it follows the real scroll so text always sits on its own colour */
     let lvl = -.5, A = null, B = null, act = 0, enter = 0;
@@ -985,7 +982,7 @@ async function start(M) {
         cap.position.set(0, H - .052, 0); cap.rotation.set(0, 0, 0);
         if (st.veil > .001) { veilQ.visible = true; foamVeil(st.veil); }
       }
-      if (bottle.visible) { updateSlides(time); updateFizz(time, inHeroBar ? .5 + smooth(.2, .45, p) * 2 : 0); }
+      if (bottle.visible) { updateSlides(time); fizz.material.opacity = inHeroBar ? .2 * (1 - smooth(.12, .28, p)) : .3; updateFizz(time, inHeroBar ? .5 : 0); }
     }
     spinEl.style.visibility = inHeroBar && p < .3 ? 'visible' : 'hidden';
 
@@ -1041,18 +1038,37 @@ async function start(M) {
   function foamVeil(v) { VU.uVA.value = v; }
 
   function render() {
-    if (LU.uPre.value) { renderer.setRenderTarget(backRT); renderer.render(backScene, cam); renderer.setRenderTarget(null); }
-    composer ? composer.render() : renderer.render(scene, cam); }
+    cam.updateMatrixWorld(); G.uPV.value.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse);
+    if (G.uStudio.value > .5) { renderer.setRenderTarget(backRT); renderer.render(backScene, cam); renderer.setRenderTarget(null); }
+    composer ? composer.render() : renderer.render(scene, cam);
+  }
 
-  /* ---- adaptive quality: resolution first, then bloom, then transmission */
-  const Q = { acc: 0, n: 0, hold: 0, log: [] };
+  /* ---- steady pace: choose a resolution before the page opens, then keep every frame the same length */
+  const Q = { hz: 60, step: 1000 / 60, pace: 1, n: 0, late: 0, stall: 0, hold: 60, log: [] };
+  async function choosePace() {
+    const d = []; await Promise.race([new Promise(res => { let l = 0; const f = n => { if (l) d.push(n - l); l = n; d.length < 14 ? requestAnimationFrame(f) : res(); }; requestAnimationFrame(f); }), new Promise(r => setTimeout(r, 600))]);
+    if (d.length > 6) { d.sort((a, b) => a - b); const m = d[d.length >> 1]; Q.hz = [60, 75, 90, 100, 120, 144, 165, 240].reduce((a, b) => Math.abs(1000 / b - m) < Math.abs(1000 / a - m) ? b : a); }
+    Q.step = 1000 / Q.hz; if (params.has('noadapt')) return;
+    const gl = renderer.getContext(), px = new Uint8Array(4), sync = () => { renderer.setRenderTarget(null); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); };
+    const cost = () => { const a = []; for (let i = 0; i < 9; i++) { const t = performance.now(); render(); sync(); if (i > 1) a.push(performance.now() - t); } a.sort((x, y) => x - y); return a[3]; };
+    const top = dpr, floor = Math.min(top, Math.max(1, top * .7)), room = Q.step * .64, set = v => { dpr = Math.round(v * 20) / 20; applyDpr(); };
+    // a queue that is only slightly too full freezes for 200 ms every second, so leave real headroom
+    let t = cost(); Q.log.push(['cost', +t.toFixed(1), dpr]);
+    if (t > room && top > floor) { set(clamp(top * Math.sqrt(room / t), floor, top)); t = cost(); Q.log.push(['cost', +t.toFixed(1), dpr]); }
+    if (t > Q.step * .76 && Q.step < 12) {                                  // full rate is out of reach: sharp picture at an even half rate
+      Q.pace = Math.ceil(12 / Q.step); set(top); t = cost(); const r2 = Q.step * Q.pace * .62;
+      for (let i = 0; i < 2 && t > r2 && dpr > 1; i++) { set(clamp(dpr * Math.sqrt(r2 / t), 1, top)); t = cost(); } Q.log.push(['cost', +t.toFixed(1), dpr, Q.pace]);
+    }
+    await breathe();
+  }
   function adapt(ms) {
     if (params.has('noadapt')) return; if (Q.hold > 0) { Q.hold--; return; }
-    if (ms > 200) return; Q.acc += ms; if (++Q.n < 45) return; const avg = Q.acc / Q.n; Q.acc = Q.n = 0;
-    if (avg > 18.8) {
-      if (dpr > 1) dpr = Math.max(1, dpr - .25); else if (tier === 'high' && bloom && composer.passes.includes(bloom) && !Q.nb) { Q.nb = true; composer.removePass(bloom); bloom = null; } else if (tier === 'high') toLow(); else if (dpr > .85) dpr = Math.max(.85, dpr - .2); else return;
-      applyDpr(); Q.hold = 30; Q.log.push([Math.round(avg * 10) / 10, dpr, tier]);
-    }
+    if (ms > 600) return; if (ms > 90) Q.stall++; if (ms > Q.step * (Q.pace + .5)) Q.late++; if (++Q.n < 90 * 2 / Q.pace) return;
+    const late = Q.late / Q.n, stall = Q.stall; Q.n = Q.late = 0; Q.stall = stall > 1 ? 0 : stall * .5;
+    if (late < .10 && stall < 1.4) return;
+    if (Q.step * Q.pace < 12) Q.pace++;                                     // 120 Hz that cannot be held becomes an even 60
+    else if (dpr > 1) { dpr = Math.max(1, dpr - .25); applyDpr(); } else if (bloom && !Q.nb) { Q.nb = true; composer.removePass(bloom); bloom = null; } else if (tier === 'high') { toLow(); applyDpr(); } else if (dpr > .85) { dpr = .85; applyDpr(); } else return;
+    Q.hold = 60; Q.log.push([Math.round(late * 100), Q.pace, dpr, tier]);
   }
 
   /* -------------------------------------------------------------------- start */
@@ -1064,7 +1080,7 @@ async function start(M) {
   // compile and draw every set once so scrolling never hits a cold shader
   const vis = [bar, studio, row, capsG, crateG, bottle, liquid, veilQ, heroF, spl, ...fruit]; vis.forEach(o => o.visible = true); if (renderer.compileAsync) await Promise.race([renderer.compileAsync(scene, cam), new Promise(r => setTimeout(r, 9000))]); tick();
   cam.position.set(0, 1, 8); cam.lookAt(0, 1, 0); bigs.forEach(b => b.m.visible = true); render(); liquid.visible = veilQ.visible = false; for (const x of [X.since - 3, X.since - 9, X.buy, X.crate, X.foot]) { cam.position.set(x, 1.4, 8); cam.lookAt(x, 1, 0); render(); await breathe(); } spl.visible = false; await breathe();
-  sy = scrollY; update(0); render(); tick();
+  sy = scrollY; { const f = [fall.y, fall.sp]; fall.y = 0; fall.sp = 1; heroI.forEach(m => m.userData.k = 1); update(0); await choosePace(); [fall.y, fall.sp] = f; if (!REDUCED) heroI.forEach(m => m.userData.k = 0); } update(0); render(); tick();
 
   if (location.hash && $(location.hash)) { scrollTo({ top: pageY($(location.hash)), behavior: 'instant' }); snap = true; }
   document.body.classList.remove('is-loading');
@@ -1074,8 +1090,12 @@ async function start(M) {
   gsap.from('.hl-1 span', { yPercent: REDUCED ? 0 : 70, opacity: 0, duration: 1.1, ease: 'expo.out', stagger: .08, delay: REDUCED ? 0 : 1.3 });
   document.fonts.ready.then(() => { ScrollTrigger.refresh(); measure(); });
 
-  let last = performance.now(), raf = 0;
-  const loop = now => { raf = requestAnimationFrame(loop); const ms = now - last; last = now; update(Math.min(ms / 1000, .05)); render(); adapt(ms); };
+  let last = performance.now(), raf = 0, beat = 0;
+  const loop = now => {
+    raf = requestAnimationFrame(loop); if (++beat % Q.pace) return;
+    const ms = now - last, st = Q.step, n = Math.max(1, Math.round(ms / st)); last = now;
+    update(Math.min(Math.abs(ms - n * st) < st * .35 ? n * st : ms, 50) / 1000); render(); adapt(ms);      // time moves in whole refreshes, so motion does not shiver
+  };
   const run = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(loop); } };
   document.addEventListener('visibilitychange', () => { if (document.hidden) { cancelAnimationFrame(raf); raf = 0; } else run(); });
   run();
